@@ -1,0 +1,2655 @@
+{
+ "lang": "dax",
+ "commands": [
+  {
+   "id": "sum",
+   "name": "SUM",
+   "theme": "Agregações",
+   "summary": "Soma todos os valores numéricos de uma coluna, no contexto de filtro atual.",
+   "syntax": "SUM(<coluna>)",
+   "example": "Total Vendas =\nSUM(Vendas[Valor])",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      100
+     ],
+     [
+      "Porto",
+      50
+     ],
+     [
+      "Lisboa",
+      150
+     ],
+     [
+      "Faro",
+      40
+     ],
+     [
+      "Porto",
+      60
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Total Vendas"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      250
+     ],
+     [
+      "Porto",
+      110
+     ],
+     [
+      "Faro",
+      40
+     ]
+    ]
+   },
+   "use": "Calcular o total faturado por cidade, categoria ou mês.",
+   "pitfall": "SUM só aceita uma coluna. Para somar uma conta feita linha a linha (ex.: Quantidade * Valor) é preciso SUMX.",
+   "questions": [
+    {
+     "id": "sum-1",
+     "type": "escolha",
+     "q": "Que tipo de argumento aceita SUM?",
+     "code": "",
+     "options": [
+      "Uma expressão calculada linha a linha",
+      "Uma tabela inteira",
+      "Uma única coluna",
+      "Uma lista de valores fixos"
+     ],
+     "answer": 2,
+     "why": "SUM recebe apenas uma referência a coluna, por exemplo Vendas[Valor]."
+    },
+    {
+     "id": "sum-2",
+     "type": "resultado",
+     "q": "A coluna Valor tem 4 linhas: 10, 20, vazio e 30. Qual o resultado de SUM(Vendas[Valor])?",
+     "code": "",
+     "options": [
+      "40",
+      "60",
+      "30",
+      "4"
+     ],
+     "answer": 1,
+     "why": "Os valores vazios são ignorados e 10 + 20 + 30 = 60."
+    },
+    {
+     "id": "sum-3",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Total Vendas =\n___(Vendas[Valor])",
+     "options": [
+      "COUNT",
+      "VALUES",
+      "FILTER",
+      "SUM"
+     ],
+     "answer": 3,
+     "why": "SUM soma a coluna indicada."
+    },
+    {
+     "id": "sum-4",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Total =\nSUM(Vendas[Quantidade]\n    * Vendas[Valor])",
+     "options": [
+      "SUM não aceita expressões, só colunas; deve usar SUMX",
+      "Falta um CALCULATE à volta",
+      "Não se pode multiplicar colunas em DAX",
+      "Falta um ponto e vírgula no fim"
+     ],
+     "answer": 0,
+     "why": "Uma multiplicação entre colunas exige um iterador como SUMX(Vendas, ...)."
+    },
+    {
+     "id": "sum-5",
+     "type": "escolha",
+     "q": "Qual a diferença entre SUM e SUMX?",
+     "code": "",
+     "options": [
+      "SUM soma uma coluna; SUMX avalia uma expressão em cada linha e soma os resultados",
+      "SUM ignora filtros e SUMX respeita-os",
+      "SUMX só funciona em colunas de texto",
+      "Não há diferença, são sinónimos"
+     ],
+     "answer": 0,
+     "why": "SUMX é um iterador e permite cálculos linha a linha antes de somar."
+    }
+   ]
+  },
+  {
+   "id": "average",
+   "name": "AVERAGE",
+   "theme": "Agregações",
+   "summary": "Devolve a média aritmética dos valores de uma coluna, ignorando células vazias.",
+   "syntax": "AVERAGE(<coluna>)",
+   "example": "Valor Médio =\nAVERAGE(Vendas[Valor])",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      100
+     ],
+     [
+      "Lisboa",
+      200
+     ],
+     [
+      "Porto",
+      60
+     ],
+     [
+      "Porto",
+      "(vazio)"
+     ],
+     [
+      "Faro",
+      90
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Valor Médio"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      150
+     ],
+     [
+      "Porto",
+      60
+     ],
+     [
+      "Faro",
+      90
+     ]
+    ]
+   },
+   "use": "Conhecer o valor médio por venda, por cidade ou por segmento.",
+   "pitfall": "Linhas vazias são ignoradas, mas zeros contam. Por isso a média pode mudar conforme a coluna tenha 0 ou vazio.",
+   "questions": [
+    {
+     "id": "average-1",
+     "type": "resultado",
+     "q": "A coluna Valor tem 4 linhas: 10, 20, vazio e 30. Qual o resultado de AVERAGE(Vendas[Valor])?",
+     "code": "",
+     "options": [
+      "20",
+      "15",
+      "60",
+      "30"
+     ],
+     "answer": 0,
+     "why": "O vazio é ignorado: (10 + 20 + 30) / 3 = 20."
+    },
+    {
+     "id": "average-2",
+     "type": "resultado",
+     "q": "A coluna Valor tem 4 linhas: 10, 20, 30 e 0. Qual o resultado de AVERAGE(Vendas[Valor])?",
+     "code": "",
+     "options": [
+      "20",
+      "60",
+      "15",
+      "10"
+     ],
+     "answer": 2,
+     "why": "O zero conta como valor: 60 / 4 = 15."
+    },
+    {
+     "id": "average-3",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Valor Médio =\n___(Vendas[Valor])",
+     "options": [
+      "AVERAGE",
+      "MEDIAN",
+      "SUM",
+      "COUNT"
+     ],
+     "answer": 0,
+     "why": "AVERAGE calcula a média de uma coluna."
+    },
+    {
+     "id": "average-4",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Média =\nAVERAGE(Vendas)",
+     "options": [
+      "Falta o argumento da moeda",
+      "AVERAGE precisa de uma coluna e recebeu uma tabela",
+      "AVERAGE não pode ser usada em medidas",
+      "Vendas é um nome reservado"
+     ],
+     "answer": 1,
+     "why": "O argumento deve ser algo como Vendas[Valor]."
+    },
+    {
+     "id": "average-5",
+     "type": "escolha",
+     "q": "Qual a função para a média de Quantidade * Valor calculada linha a linha?",
+     "code": "",
+     "options": [
+      "AVERAGEX",
+      "AVERAGE com duas colunas",
+      "AVERAGEA",
+      "SUMX dividido por 2"
+     ],
+     "answer": 0,
+     "why": "AVERAGEX avalia a expressão em cada linha antes de fazer a média."
+    }
+   ]
+  },
+  {
+   "id": "countrows",
+   "name": "COUNTROWS",
+   "theme": "Agregações",
+   "summary": "Conta as linhas de uma tabela no contexto de filtro atual.",
+   "syntax": "COUNTROWS(<tabela>)",
+   "example": "Nº Vendas =\nCOUNTROWS(Vendas)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "ClienteID",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      "C1",
+      100
+     ],
+     [
+      "Lisboa",
+      "C2",
+      50
+     ],
+     [
+      "Porto",
+      "C1",
+      80
+     ],
+     [
+      "Porto",
+      "C3",
+      20
+     ],
+     [
+      "Faro",
+      "C2",
+      40
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Nº Vendas"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      2
+     ],
+     [
+      "Porto",
+      2
+     ],
+     [
+      "Faro",
+      1
+     ]
+    ]
+   },
+   "use": "Contar quantas vendas, clientes ou linhas satisfazem uma condição.",
+   "pitfall": "O argumento é uma tabela, não uma coluna. Conta linhas mesmo que as colunas estejam vazias.",
+   "questions": [
+    {
+     "id": "countrows-1",
+     "type": "escolha",
+     "q": "Que tipo de argumento aceita COUNTROWS?",
+     "code": "",
+     "options": [
+      "Uma tabela (ou expressão que devolve tabela)",
+      "Uma coluna numérica",
+      "Um valor escalar",
+      "Uma medida"
+     ],
+     "answer": 0,
+     "why": "COUNTROWS conta linhas, por isso recebe uma tabela, como Vendas ou FILTER(...)."
+    },
+    {
+     "id": "countrows-2",
+     "type": "resultado",
+     "q": "A tabela Vendas tem 4 linhas e uma delas tem Valor vazio. Qual o resultado de COUNTROWS(Vendas)?",
+     "code": "",
+     "options": [
+      "3",
+      "0",
+      "1",
+      "4"
+     ],
+     "answer": 3,
+     "why": "COUNTROWS conta todas as linhas, mesmo com células vazias."
+    },
+    {
+     "id": "countrows-3",
+     "type": "resultado",
+     "q": "Vendas tem 5 linhas com Valor 100, 50, 80, 20 e 40. Qual o resultado?",
+     "code": "COUNTROWS(\n  FILTER(Vendas,\n    Vendas[Valor] > 50))",
+     "options": [
+      "3",
+      "5",
+      "230",
+      "2"
+     ],
+     "answer": 3,
+     "why": "Só 100 e 80 são maiores que 50."
+    },
+    {
+     "id": "countrows-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Nº Linhas =\n___(Vendas)",
+     "options": [
+      "COUNTROWS",
+      "COUNT",
+      "SUM",
+      "DISTINCTCOUNT"
+     ],
+     "answer": 0,
+     "why": "COUNTROWS conta as linhas da tabela."
+    },
+    {
+     "id": "countrows-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Nº =\nCOUNTROWS(Vendas[Valor])",
+     "options": [
+      "Falta VALUES à volta da coluna",
+      "COUNTROWS exige uma tabela e recebeu uma coluna",
+      "COUNTROWS só conta texto",
+      "O nome da medida tem acentos"
+     ],
+     "answer": 1,
+     "why": "Deve usar COUNTROWS(Vendas), ou COUNT(Vendas[Valor]) para contar valores."
+    }
+   ]
+  },
+  {
+   "id": "distinctcount",
+   "name": "DISTINCTCOUNT",
+   "theme": "Agregações",
+   "summary": "Conta os valores distintos de uma coluna, incluindo o vazio se existir.",
+   "syntax": "DISTINCTCOUNT(<coluna>)",
+   "example": "Clientes Únicos =\nDISTINCTCOUNT(Vendas[ClienteID])",
+   "input": {
+    "cols": [
+     "Cidade",
+     "ClienteID"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      1
+     ],
+     [
+      "Lisboa",
+      2
+     ],
+     [
+      "Porto",
+      2
+     ],
+     [
+      "Porto",
+      3
+     ],
+     [
+      "Porto",
+      3
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Clientes Únicos"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      2
+     ],
+     [
+      "Porto",
+      2
+     ],
+     [
+      "Total",
+      3
+     ]
+    ]
+   },
+   "use": "Saber quantos clientes diferentes compraram num período.",
+   "pitfall": "O total não é a soma das linhas: o cliente 2 aparece em duas cidades mas conta uma vez no total.",
+   "questions": [
+    {
+     "id": "distinctcount-1",
+     "type": "resultado",
+     "q": "ClienteID tem os valores 5, 5, 7, 7 e 7. Qual o resultado de DISTINCTCOUNT(Vendas[ClienteID])?",
+     "code": "",
+     "options": [
+      "2",
+      "5",
+      "3",
+      "19"
+     ],
+     "answer": 0,
+     "why": "Só há dois valores distintos: 5 e 7."
+    },
+    {
+     "id": "distinctcount-2",
+     "type": "resultado",
+     "q": "ClienteID tem os valores 1, 2, 2 e vazio. Qual o resultado de DISTINCTCOUNT?",
+     "code": "",
+     "options": [
+      "2",
+      "4",
+      "1",
+      "3"
+     ],
+     "answer": 3,
+     "why": "DISTINCTCOUNT conta o vazio como um valor: 1, 2 e vazio."
+    },
+    {
+     "id": "distinctcount-3",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Clientes Únicos =\n___(Vendas[ClienteID])",
+     "options": [
+      "DISTINCTCOUNT",
+      "COUNTROWS",
+      "COUNT",
+      "SUM"
+     ],
+     "answer": 0,
+     "why": "DISTINCTCOUNT conta valores distintos de uma coluna."
+    },
+    {
+     "id": "distinctcount-4",
+     "type": "erro",
+     "q": "Este autor quer contar clientes diferentes. O que está errado?",
+     "code": "Clientes =\nCOUNTROWS(Vendas)",
+     "options": [
+      "COUNTROWS conta vendas (linhas), não clientes distintos",
+      "Falta o argumento de ordenação",
+      "COUNTROWS não aceita tabelas",
+      "Falta CALCULATE à volta"
+     ],
+     "answer": 0,
+     "why": "Um cliente com várias compras seria contado várias vezes. Use DISTINCTCOUNT(Vendas[ClienteID])."
+    },
+    {
+     "id": "distinctcount-5",
+     "type": "escolha",
+     "q": "Cidade Lisboa tem clientes 1 e 2; Porto tem 2 e 3. Que valor mostra o total geral de DISTINCTCOUNT?",
+     "code": "",
+     "options": [
+      "4",
+      "3",
+      "2",
+      "6"
+     ],
+     "answer": 1,
+     "why": "Os clientes distintos no total são 1, 2 e 3; o cliente 2 conta uma vez."
+    }
+   ]
+  },
+  {
+   "id": "divide",
+   "name": "DIVIDE",
+   "theme": "Agregações",
+   "summary": "Divide dois valores e devolve vazio (ou um valor alternativo) se o denominador for zero.",
+   "syntax": "DIVIDE(<numerador>, <denominador> [, <alternativo>])",
+   "example": "Preço Médio =\nDIVIDE(\n    [Total Vendas],\n    SUM(Vendas[Quantidade]))",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor",
+     "Quantidade"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      250,
+      5
+     ],
+     [
+      "Porto",
+      110,
+      4
+     ],
+     [
+      "Faro",
+      40,
+      0
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Preço Médio"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      50
+     ],
+     [
+      "Porto",
+      27.5
+     ],
+     [
+      "Faro",
+      "(vazio)"
+     ]
+    ]
+   },
+   "use": "Calcular rácios e percentagens sem erros de divisão por zero.",
+   "pitfall": "O terceiro argumento é o valor alternativo; se o omitir, o resultado é vazio e não 0.",
+   "questions": [
+    {
+     "id": "divide-1",
+     "type": "resultado",
+     "q": "Qual o resultado de DIVIDE(10, 0)?",
+     "code": "",
+     "options": [
+      "Vazio (BLANK)",
+      "0",
+      "Erro de divisão por zero",
+      "Infinito"
+     ],
+     "answer": 0,
+     "why": "Sem valor alternativo, a divisão por zero devolve BLANK."
+    },
+    {
+     "id": "divide-2",
+     "type": "resultado",
+     "q": "Qual o resultado de DIVIDE(10, 0, -1)?",
+     "code": "",
+     "options": [
+      "Vazio",
+      "0",
+      "10",
+      "-1"
+     ],
+     "answer": 3,
+     "why": "O denominador é zero, por isso devolve o valor alternativo."
+    },
+    {
+     "id": "divide-3",
+     "type": "completar",
+     "q": "Complete a medida para devolver 0 em vez de vazio:",
+     "code": "Margem % =\nDIVIDE([Lucro], [Vendas], ___)",
+     "options": [
+      "0",
+      "BLANK()",
+      "ERROR()",
+      "[Lucro]"
+     ],
+     "answer": 0,
+     "why": "O terceiro argumento define o resultado quando o denominador é zero."
+    },
+    {
+     "id": "divide-4",
+     "type": "erro",
+     "q": "Esta medida mostra erro ou infinito em alguns casos. Porquê?",
+     "code": "Taxa =\n[Ativações] / [Pedidos]",
+     "options": [
+      "Falta CALCULATE",
+      "O operador / não protege contra denominador zero; deve usar DIVIDE",
+      "Medidas não se podem dividir",
+      "A barra devia ser um ponto"
+     ],
+     "answer": 1,
+     "why": "DIVIDE trata a divisão por zero de forma segura."
+    },
+    {
+     "id": "divide-5",
+     "type": "escolha",
+     "q": "Qual o resultado de DIVIDE(9, 3, 0)?",
+     "code": "",
+     "options": [
+      "3",
+      "0",
+      "Vazio",
+      "12"
+     ],
+     "answer": 0,
+     "why": "O denominador não é zero, por isso o alternativo não é usado: 9 / 3 = 3."
+    }
+   ]
+  },
+  {
+   "id": "sumx",
+   "name": "SUMX",
+   "theme": "Iteradores",
+   "summary": "Avalia uma expressão em cada linha de uma tabela e soma os resultados.",
+   "syntax": "SUMX(<tabela>, <expressão>)",
+   "example": "Vendas com IVA =\nSUMX(\n    Vendas,\n    Vendas[Valor] * 1.23)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      100
+     ],
+     [
+      "Lisboa",
+      200
+     ],
+     [
+      "Porto",
+      50
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Vendas com IVA"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      369
+     ],
+     [
+      "Porto",
+      61.5
+     ]
+    ]
+   },
+   "use": "Somar resultados de contas feitas linha a linha, como Quantidade * preço ou valor com IVA.",
+   "pitfall": "O primeiro argumento tem de ser uma tabela, não uma coluna. A expressão é avaliada linha a linha.",
+   "questions": [
+    {
+     "id": "sumx-1",
+     "type": "escolha",
+     "q": "O que faz SUMX?",
+     "code": "",
+     "options": [
+      "Soma uma coluna sem calcular nada",
+      "Avalia a expressão em cada linha da tabela e soma os resultados",
+      "Soma só as linhas filtradas por CALCULATE",
+      "Devolve uma tabela com as somas"
+     ],
+     "answer": 1,
+     "why": "É um iterador: calcula por linha e só depois soma."
+    },
+    {
+     "id": "sumx-2",
+     "type": "resultado",
+     "q": "Uma tabela tem Quantidade 1, 2 e 3. Qual o resultado de SUMX(tabela, [Quantidade] * 2)?",
+     "code": "",
+     "options": [
+      "6",
+      "36",
+      "12",
+      "2"
+     ],
+     "answer": 2,
+     "why": "2 + 4 + 6 = 12."
+    },
+    {
+     "id": "sumx-3",
+     "type": "resultado",
+     "q": "A tabela T tem duas linhas: (Quantidade 2, Valor 10) e (Quantidade 3, Valor 5). Qual o resultado?",
+     "code": "SUMX(T,\n  T[Quantidade] * T[Valor])",
+     "options": [
+      "75",
+      "30",
+      "25",
+      "35"
+     ],
+     "answer": 3,
+     "why": "2 * 10 + 3 * 5 = 20 + 15 = 35."
+    },
+    {
+     "id": "sumx-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Com IVA =\nSUMX(\n    ___,\n    Vendas[Valor] * 1.23)",
+     "options": [
+      "Vendas[Valor]",
+      "Vendas",
+      "SUM(Vendas)",
+      "1.23"
+     ],
+     "answer": 1,
+     "why": "O primeiro argumento é a tabela a percorrer."
+    },
+    {
+     "id": "sumx-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Com IVA =\nSUMX(\n    Vendas[Valor],\n    Vendas[Valor] * 1.23)",
+     "options": [
+      "O primeiro argumento é uma coluna e devia ser uma tabela",
+      "Falta uma vírgula no fim",
+      "1.23 tem de ser texto",
+      "SUMX não aceita multiplicações"
+     ],
+     "answer": 0,
+     "why": "Use SUMX(Vendas, Vendas[Valor] * 1.23)."
+    }
+   ]
+  },
+  {
+   "id": "averagex",
+   "name": "AVERAGEX",
+   "theme": "Iteradores",
+   "summary": "Avalia uma expressão em cada linha de uma tabela e devolve a média dos resultados.",
+   "syntax": "AVERAGEX(<tabela>, <expressão>)",
+   "example": "Média por Cliente =\nAVERAGEX(\n    VALUES(Vendas[ClienteID]),\n    [Total Vendas])",
+   "input": {
+    "cols": [
+     "ClienteID",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "C1",
+      100
+     ],
+     [
+      "C1",
+      50
+     ],
+     [
+      "C2",
+      30
+     ],
+     [
+      "C3",
+      20
+     ],
+     [
+      "C3",
+      10
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Medida",
+     "Resultado"
+    ],
+    "rows": [
+     [
+      "Média por Cliente",
+      70
+     ],
+     [
+      "AVERAGE(Valor)",
+      42
+     ]
+    ]
+   },
+   "use": "Calcular a média de um total por entidade, como o gasto médio por cliente.",
+   "pitfall": "AVERAGE(Valor) dá a média por venda, não por cliente. Resultados vazios da expressão são ignorados.",
+   "questions": [
+    {
+     "id": "averagex-1",
+     "type": "escolha",
+     "q": "Para a média do total gasto por cliente, qual a abordagem correta?",
+     "code": "",
+     "options": [
+      "AVERAGE(Vendas[Valor])",
+      "SUM(Vendas[Valor]) / 2",
+      "AVERAGEX(VALUES(Vendas[ClienteID]), [Total Vendas])",
+      "COUNTROWS(Vendas)"
+     ],
+     "answer": 2,
+     "why": "Itera os clientes e faz a média do total de cada um."
+    },
+    {
+     "id": "averagex-2",
+     "type": "resultado",
+     "q": "Uma tabela tem Quantidade 2, 4 e 6. Qual o resultado de AVERAGEX(tabela, [Quantidade] * 10)?",
+     "code": "",
+     "options": [
+      "120",
+      "40",
+      "4",
+      "20"
+     ],
+     "answer": 1,
+     "why": "Os resultados são 20, 40 e 60, cuja média é 40."
+    },
+    {
+     "id": "averagex-3",
+     "type": "resultado",
+     "q": "Uma expressão devolve 10, vazio e 30 nas três linhas de uma tabela. Qual o resultado de AVERAGEX?",
+     "code": "",
+     "options": [
+      "20",
+      "13,33",
+      "40",
+      "10"
+     ],
+     "answer": 0,
+     "why": "O vazio é ignorado: (10 + 30) / 2 = 20."
+    },
+    {
+     "id": "averagex-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Valor Médio =\nAVERAGEX(Vendas, ___)",
+     "options": [
+      "SUM(Vendas)",
+      "Vendas[Valor]",
+      "Vendas",
+      "ALL(Vendas)"
+     ],
+     "answer": 1,
+     "why": "O segundo argumento é a expressão avaliada em cada linha."
+    },
+    {
+     "id": "averagex-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Média =\nAVERAGEX(\n    Vendas[ClienteID],\n    [Total Vendas])",
+     "options": [
+      "[Total Vendas] não pode ser usada em iteradores",
+      "Falta DIVIDE",
+      "O primeiro argumento é uma coluna e devia ser uma tabela",
+      "AVERAGEX só aceita números inteiros"
+     ],
+     "answer": 2,
+     "why": "Use VALUES(Vendas[ClienteID]) ou a tabela Clientes."
+    }
+   ]
+  },
+  {
+   "id": "rankx",
+   "name": "RANKX",
+   "theme": "Iteradores",
+   "summary": "Devolve a posição do valor atual numa tabela, ordenada por uma expressão.",
+   "syntax": "RANKX(<tabela>, <expressão> [, <valor>, <ordem>, <empates>])",
+   "example": "Ranking Cidade =\nRANKX(\n    ALL(Vendas[Cidade]),\n    [Total Vendas])",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      250
+     ],
+     [
+      "Porto",
+      110
+     ],
+     [
+      "Faro",
+      40
+     ],
+     [
+      "Braga",
+      180
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Total Vendas",
+     "Ranking Cidade"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      250,
+      1
+     ],
+     [
+      "Braga",
+      180,
+      2
+     ],
+     [
+      "Porto",
+      110,
+      3
+     ],
+     [
+      "Faro",
+      40,
+      4
+     ]
+    ]
+   },
+   "use": "Ordenar cidades, produtos ou clientes por vendas.",
+   "pitfall": "Se usar VALUES em vez de ALL num visual, cada linha só vê a sua cidade e fica sempre em 1.º lugar.",
+   "questions": [
+    {
+     "id": "rankx-1",
+     "type": "escolha",
+     "q": "Na ordem predefinida de RANKX, qual o valor com a posição 1?",
+     "code": "",
+     "options": [
+      "O maior valor (ordem decrescente)",
+      "O menor valor",
+      "O primeiro valor da tabela",
+      "O valor mais antigo"
+     ],
+     "answer": 0,
+     "why": "A ordem predefinida é DESC, logo o maior fica em 1."
+    },
+    {
+     "id": "rankx-2",
+     "type": "resultado",
+     "q": "Quatro cidades têm Total Vendas A=50, B=80, C=80 e D=20. Com RANKX predefinido, que posição tem A?",
+     "code": "",
+     "options": [
+      "3",
+      "4",
+      "2",
+      "1"
+     ],
+     "answer": 0,
+     "why": "B e C empatam na 1.ª posição, a 2.ª é saltada (empates em Skip) e A fica em 3."
+    },
+    {
+     "id": "rankx-3",
+     "type": "resultado",
+     "q": "Totais 100, 90, 90 e 80. Qual a posição de 80 com empates em Dense?",
+     "code": "RANKX(ALL(T[Cidade]),\n  [Total],, DESC, Dense)",
+     "options": [
+      "3",
+      "4",
+      "2",
+      "1"
+     ],
+     "answer": 0,
+     "why": "Em Dense não há saltos: 100 é 1, os 90 são 2 e 80 é 3."
+    },
+    {
+     "id": "rankx-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Ranking =\nRANKX(\n    ALL(Vendas[Cidade]),\n    ___)",
+     "options": [
+      "Vendas[Cidade]",
+      "[Total Vendas]",
+      "DESC",
+      "ALL(Vendas)"
+     ],
+     "answer": 1,
+     "why": "O segundo argumento é a expressão pela qual se ordena."
+    },
+    {
+     "id": "rankx-5",
+     "type": "erro",
+     "q": "Num visual com Cidade nas linhas, todas mostram 1. Porquê?",
+     "code": "Ranking =\nRANKX(\n    VALUES(Vendas[Cidade]),\n    [Total Vendas])",
+     "options": [
+      "Falta o argumento Dense",
+      "RANKX não funciona em visuais",
+      "[Total Vendas] devia ser SUM",
+      "VALUES só devolve a cidade da linha atual; deve usar ALL"
+     ],
+     "answer": 3,
+     "why": "A tabela do ranking tem de conter todas as cidades a comparar."
+    }
+   ]
+  },
+  {
+   "id": "calculate",
+   "name": "CALCULATE",
+   "theme": "Filtros",
+   "summary": "Avalia uma expressão num contexto de filtro modificado pelos filtros indicados.",
+   "syntax": "CALCULATE(<expressão>, <filtro1>, <filtro2>, ...)",
+   "example": "Vendas Fibra =\nCALCULATE(\n    [Total Vendas],\n    Produtos[Categoria] = \"Fibra\")",
+   "input": {
+    "cols": [
+     "Categoria",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Móvel",
+      100
+     ],
+     [
+      "Fibra",
+      200
+     ],
+     [
+      "TV",
+      50
+     ],
+     [
+      "Fibra",
+      150
+     ],
+     [
+      "Móvel",
+      80
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Medida",
+     "Resultado"
+    ],
+    "rows": [
+     [
+      "Total Vendas",
+      580
+     ],
+     [
+      "Vendas Fibra",
+      350
+     ]
+    ]
+   },
+   "use": "Criar medidas fixas por categoria, ignorar seleções ou calcular rácios.",
+   "pitfall": "Um filtro numa coluna substitui o filtro existente nessa coluna; em colunas diferentes os filtros acumulam-se.",
+   "questions": [
+    {
+     "id": "calculate-1",
+     "type": "escolha",
+     "q": "O que significa o filtro Produtos[Categoria] = \"Fibra\" dentro de CALCULATE?",
+     "code": "",
+     "options": [
+      "Soma só as linhas visíveis da categoria atual",
+      "Cria uma coluna calculada nova",
+      "Apenas altera o formato do valor",
+      "É atalho para FILTER(ALL(Produtos[Categoria]), Produtos[Categoria] = \"Fibra\")"
+     ],
+     "answer": 3,
+     "why": "O predicado substitui o filtro existente nessa coluna."
+    },
+    {
+     "id": "calculate-2",
+     "type": "resultado",
+     "q": "Numa matriz por Categoria, a linha Móvel tem Total Vendas 180 e a linha TV tem 50. Qual o resultado na linha Móvel?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  Produtos[Categoria] = \"TV\")",
+     "options": [
+      "180",
+      "0",
+      "50",
+      "230"
+     ],
+     "answer": 2,
+     "why": "O filtro TV substitui o filtro Móvel da linha."
+    },
+    {
+     "id": "calculate-3",
+     "type": "resultado",
+     "q": "Linha Móvel: Total 180, dos quais 100 são de Lisboa. Qual o resultado nessa linha?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  Vendas[Cidade] = \"Lisboa\")",
+     "options": [
+      "180",
+      "0",
+      "280",
+      "100"
+     ],
+     "answer": 3,
+     "why": "O filtro de cidade é numa coluna diferente, por isso junta-se ao filtro Móvel."
+    },
+    {
+     "id": "calculate-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Vendas Fibra =\n___(\n    [Total Vendas],\n    Produtos[Categoria] = \"Fibra\")",
+     "options": [
+      "FILTER",
+      "SUMX",
+      "VALUES",
+      "CALCULATE"
+     ],
+     "answer": 3,
+     "why": "CALCULATE modifica o contexto de filtro da expressão."
+    },
+    {
+     "id": "calculate-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Vendas Fibra =\nCALCULATE(\n    Produtos[Categoria] = \"Fibra\",\n    [Total Vendas])",
+     "options": [
+      "CALCULATE não aceita medidas",
+      "Falta ALL antes de Categoria",
+      "Os argumentos estão trocados: a expressão vem primeiro e os filtros depois",
+      "As aspas devem ser simples"
+     ],
+     "answer": 2,
+     "why": "O primeiro argumento é a expressão a calcular; os restantes são filtros."
+    }
+   ]
+  },
+  {
+   "id": "filter",
+   "name": "FILTER",
+   "theme": "Filtros",
+   "summary": "Devolve uma tabela só com as linhas em que a condição é verdadeira.",
+   "syntax": "FILTER(<tabela>, <condição>)",
+   "example": "Grandes Vendas =\nCALCULATE(\n    [Total Vendas],\n    FILTER(Vendas,\n        Vendas[Valor] > 100))",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      150
+     ],
+     [
+      "Porto",
+      80
+     ],
+     [
+      "Lisboa",
+      200
+     ],
+     [
+      "Faro",
+      100
+     ],
+     [
+      "Porto",
+      30
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Medida",
+     "Resultado"
+    ],
+    "rows": [
+     [
+      "Total Vendas",
+      560
+     ],
+     [
+      "Grandes Vendas",
+      350
+     ]
+    ]
+   },
+   "use": "Aplicar condições que comparam colunas ou medidas, como vendas acima de um valor.",
+   "pitfall": "FILTER percorre a tabela linha a linha e é mais pesado; para condições simples numa coluna, prefira o predicado direto no CALCULATE.",
+   "questions": [
+    {
+     "id": "filter-1",
+     "type": "escolha",
+     "q": "O que devolve FILTER?",
+     "code": "",
+     "options": [
+      "Um número",
+      "Uma coluna de texto",
+      "Uma tabela",
+      "Um valor verdadeiro ou falso"
+     ],
+     "answer": 2,
+     "why": "FILTER devolve a tabela filtrada, por isso é usado dentro de CALCULATE ou iteradores."
+    },
+    {
+     "id": "filter-2",
+     "type": "resultado",
+     "q": "Vendas tem Valor 50, 100 e 150. Qual o resultado?",
+     "code": "COUNTROWS(\n  FILTER(Vendas,\n    Vendas[Valor] > 100))",
+     "options": [
+      "2",
+      "1",
+      "3",
+      "0"
+     ],
+     "answer": 1,
+     "why": "Só 150 é estritamente maior que 100."
+    },
+    {
+     "id": "filter-3",
+     "type": "resultado",
+     "q": "Vendas tem Valor 50, 100 e 150. Qual o resultado?",
+     "code": "SUMX(\n  FILTER(Vendas,\n    Vendas[Valor] >= 100),\n  Vendas[Valor])",
+     "options": [
+      "150",
+      "250",
+      "300",
+      "2"
+     ],
+     "answer": 1,
+     "why": "Ficam 100 e 150, cuja soma é 250."
+    },
+    {
+     "id": "filter-4",
+     "type": "completar",
+     "q": "Complete a condição:",
+     "code": "FILTER(\n    Vendas,\n    ___)",
+     "options": [
+      "Vendas[Valor]",
+      "Vendas[Valor] > 100",
+      "Vendas > 100",
+      "ALL(Vendas[Valor]) > 100"
+     ],
+     "answer": 1,
+     "why": "O segundo argumento é uma condição verdadeiro/falso avaliada por linha."
+    },
+    {
+     "id": "filter-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Grandes =\nCALCULATE(\n    [Total Vendas],\n    FILTER(Vendas[Valor],\n        Vendas[Valor] > 100))",
+     "options": [
+      "O primeiro argumento de FILTER é uma coluna e devia ser uma tabela",
+      "FILTER não pode estar dentro de CALCULATE",
+      "100 devia estar entre aspas",
+      "Falta ALL antes de Vendas"
+     ],
+     "answer": 0,
+     "why": "Use FILTER(Vendas, Vendas[Valor] > 100)."
+    }
+   ]
+  },
+  {
+   "id": "all",
+   "name": "ALL",
+   "theme": "Filtros",
+   "summary": "Remove os filtros de uma tabela ou colunas, ou devolve todas as linhas ou valores distintos.",
+   "syntax": "ALL(<tabela ou coluna> [, <coluna>, ...])",
+   "example": "% do Total =\nDIVIDE(\n    [Total Vendas],\n    CALCULATE(\n        [Total Vendas],\n        ALL(Vendas[Cidade])))",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      250
+     ],
+     [
+      "Porto",
+      110
+     ],
+     [
+      "Faro",
+      40
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Total Vendas",
+     "% do Total"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      250,
+      "62,5%"
+     ],
+     [
+      "Porto",
+      110,
+      "27,5%"
+     ],
+     [
+      "Faro",
+      40,
+      "10%"
+     ]
+    ]
+   },
+   "use": "Calcular percentagens do total ou comparar cada linha com o conjunto completo.",
+   "pitfall": "ALL dentro de CALCULATE remove filtros; sozinha como medida devolve uma tabela e dá erro.",
+   "questions": [
+    {
+     "id": "all-1",
+     "type": "escolha",
+     "q": "Para que serve ALL(Vendas[Cidade]) dentro de CALCULATE?",
+     "code": "",
+     "options": [
+      "Soma todas as cidades repetidas duas vezes",
+      "Ordena as cidades",
+      "Remove os filtros existentes na coluna Cidade",
+      "Conta as cidades"
+     ],
+     "answer": 2,
+     "why": "Assim o cálculo ignora a cidade da linha ou do segmentador."
+    },
+    {
+     "id": "all-2",
+     "type": "resultado",
+     "q": "Lisboa vende 300 e Porto 100 (total 400). Qual o resultado na linha Porto?",
+     "code": "DIVIDE(\n  [Total Vendas],\n  CALCULATE([Total Vendas],\n    ALL(Vendas[Cidade])))",
+     "options": [
+      "100%",
+      "33%",
+      "75%",
+      "25%"
+     ],
+     "answer": 3,
+     "why": "100 / 400 = 25%."
+    },
+    {
+     "id": "all-3",
+     "type": "resultado",
+     "q": "Vendas tem 5 linhas e 3 cidades distintas. Qual o resultado?",
+     "code": "COUNTROWS(\n  ALL(Vendas[Cidade]))",
+     "options": [
+      "5",
+      "1",
+      "3",
+      "8"
+     ],
+     "answer": 2,
+     "why": "ALL sobre uma coluna devolve os valores distintos, não as linhas."
+    },
+    {
+     "id": "all-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Total Global =\nCALCULATE(\n    [Total Vendas],\n    ___(Vendas[Cidade]))",
+     "options": [
+      "VALUES",
+      "KEEPFILTERS",
+      "SELECTEDVALUE",
+      "ALL"
+     ],
+     "answer": 3,
+     "why": "ALL remove o filtro da coluna indicada."
+    },
+    {
+     "id": "all-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Total Global =\nALL(Vendas[Cidade])",
+     "options": [
+      "ALL só aceita tabelas",
+      "Falta o nome da coluna",
+      "Uma medida tem de devolver um valor único e ALL devolve uma tabela",
+      "ALL não existe em medidas"
+     ],
+     "answer": 2,
+     "why": "Use ALL dentro de CALCULATE ou de uma função de tabela."
+    }
+   ]
+  },
+  {
+   "id": "allexcept",
+   "name": "ALLEXCEPT",
+   "theme": "Filtros",
+   "summary": "Remove todos os filtros de uma tabela, exceto os das colunas indicadas.",
+   "syntax": "ALLEXCEPT(<tabela>, <coluna1> [, <coluna2>, ...])",
+   "example": "Total Categoria =\nCALCULATE(\n    [Total Vendas],\n    ALLEXCEPT(\n        Produtos,\n        Produtos[Categoria]))",
+   "input": {
+    "cols": [
+     "Categoria",
+     "Produto",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Móvel",
+      "Móvel 5G",
+      120
+     ],
+     [
+      "Móvel",
+      "Pré-pago",
+      60
+     ],
+     [
+      "Fibra",
+      "Fibra 500",
+      200
+     ],
+     [
+      "Fibra",
+      "Fibra 1G",
+      100
+     ],
+     [
+      "TV",
+      "TV Pack",
+      40
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Categoria",
+     "Produto",
+     "Total Vendas",
+     "Total Categoria"
+    ],
+    "rows": [
+     [
+      "Móvel",
+      "Móvel 5G",
+      120,
+      180
+     ],
+     [
+      "Móvel",
+      "Pré-pago",
+      60,
+      180
+     ],
+     [
+      "Fibra",
+      "Fibra 500",
+      200,
+      300
+     ],
+     [
+      "Fibra",
+      "Fibra 1G",
+      100,
+      300
+     ],
+     [
+      "TV",
+      "TV Pack",
+      40,
+      40
+     ]
+    ]
+   },
+   "use": "Mostrar o total do grupo (categoria) ao lado de cada detalhe (produto).",
+   "pitfall": "ALLEXCEPT só atua sobre a tabela indicada: filtros de outras tabelas mantêm-se. As colunas têm de pertencer a essa tabela. Se a coluna a manter não estiver filtrada (ex.: visual só com Produto), o resultado é o total geral.",
+   "questions": [
+    {
+     "id": "allexcept-1",
+     "type": "escolha",
+     "q": "Qual o primeiro argumento de ALLEXCEPT?",
+     "code": "",
+     "options": [
+      "Uma tabela",
+      "Uma coluna",
+      "Uma medida",
+      "Um número"
+     ],
+     "answer": 0,
+     "why": "Depois da tabela indicam-se as colunas cujos filtros se mantêm."
+    },
+    {
+     "id": "allexcept-2",
+     "type": "resultado",
+     "q": "Matriz com Categoria e Produto nas linhas. Plano A (Móvel) vende 70, Plano B (Móvel) 30 e Plano C (TV) 50. Qual o resultado na linha Plano A?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  ALLEXCEPT(Produtos,\n    Produtos[Categoria]))",
+     "options": [
+      "100",
+      "70",
+      "150",
+      "30"
+     ],
+     "answer": 0,
+     "why": "O filtro do produto cai, mas o da categoria Móvel mantém-se: 70 + 30 = 100."
+    },
+    {
+     "id": "allexcept-3",
+     "type": "escolha",
+     "q": "Numa linha da categoria Fibra, o que faz ALLEXCEPT(Produtos, Produtos[Categoria])?",
+     "code": "",
+     "options": [
+      "Remove o filtro de Categoria e mantém o de Produto",
+      "Remove todos os filtros da base de dados",
+      "Não altera nenhum filtro",
+      "Remove o filtro de Produto e mantém o de Categoria"
+     ],
+     "answer": 3,
+     "why": "As colunas listadas mantêm os filtros; todas as outras da tabela perdem-nos."
+    },
+    {
+     "id": "allexcept-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Total Categoria =\nCALCULATE(\n    [Total Vendas],\n    ALLEXCEPT(Produtos, ___))",
+     "options": [
+      "Vendas[Valor]",
+      "Produtos[Categoria]",
+      "Produtos",
+      "ALL(Produtos)"
+     ],
+     "answer": 1,
+     "why": "A coluna a manter deve ser da tabela indicada."
+    },
+    {
+     "id": "allexcept-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Total Categoria =\nCALCULATE(\n    [Total Vendas],\n    ALLEXCEPT(Produtos,\n        Vendas[Cidade]))",
+     "options": [
+      "Falta um terceiro argumento",
+      "ALLEXCEPT só funciona com datas",
+      "A coluna indicada não pertence à tabela Produtos",
+      "Produtos devia estar entre aspas"
+     ],
+     "answer": 2,
+     "why": "As colunas de ALLEXCEPT têm de ser da tabela do primeiro argumento."
+    }
+   ]
+  },
+  {
+   "id": "keepfilters",
+   "name": "KEEPFILTERS",
+   "theme": "Filtros",
+   "summary": "Mantém os filtros existentes e faz a interseção com o novo filtro, em vez de o substituir.",
+   "syntax": "KEEPFILTERS(<expressão de filtro>)",
+   "example": "Fibra Mantida =\nCALCULATE(\n    [Total Vendas],\n    KEEPFILTERS(\n      Produtos[Categoria] = \"Fibra\"))",
+   "input": {
+    "cols": [
+     "Categoria",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Móvel",
+      100
+     ],
+     [
+      "Móvel",
+      80
+     ],
+     [
+      "Fibra",
+      200
+     ],
+     [
+      "Fibra",
+      150
+     ],
+     [
+      "TV",
+      50
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Categoria",
+     "Fibra",
+     "Fibra Mantida"
+    ],
+    "rows": [
+     [
+      "Móvel",
+      350,
+      "(vazio)"
+     ],
+     [
+      "Fibra",
+      350,
+      350
+     ],
+     [
+      "TV",
+      350,
+      "(vazio)"
+     ]
+    ]
+   },
+   "use": "Respeitar as seleções do utilizador e ao mesmo tempo restringir a uma condição.",
+   "pitfall": "Sem KEEPFILTERS o filtro substitui a seleção existente. Com KEEPFILTERS, uma seleção incompatível dá vazio.",
+   "questions": [
+    {
+     "id": "keepfilters-1",
+     "type": "escolha",
+     "q": "O que faz KEEPFILTERS dentro de CALCULATE?",
+     "code": "",
+     "options": [
+      "Remove todos os filtros",
+      "Faz a interseção com o filtro existente em vez de o substituir",
+      "Ordena os filtros",
+      "Duplica o filtro existente"
+     ],
+     "answer": 1,
+     "why": "O novo filtro só retém o que o filtro anterior já permitia."
+    },
+    {
+     "id": "keepfilters-2",
+     "type": "resultado",
+     "q": "Linha Móvel (Total 180). Qual o resultado nesta linha?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  KEEPFILTERS(\n    Produtos[Categoria] = \"Fibra\"))",
+     "options": [
+      "350",
+      "180",
+      "0",
+      "Vazio (BLANK)"
+     ],
+     "answer": 3,
+     "why": "A interseção de Móvel com Fibra é vazia, logo não há linhas."
+    },
+    {
+     "id": "keepfilters-3",
+     "type": "resultado",
+     "q": "Segmentador com Móvel (180) e TV (50). Qual o resultado?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  KEEPFILTERS(\n    Produtos[Categoria]\n      IN {\"Fibra\", \"TV\"}))",
+     "options": [
+      "400",
+      "180",
+      "230",
+      "50"
+     ],
+     "answer": 3,
+     "why": "A interseção de {Móvel, TV} com {Fibra, TV} é só TV."
+    },
+    {
+     "id": "keepfilters-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Fibra Mantida =\nCALCULATE(\n    [Total Vendas],\n    ___(\n      Produtos[Categoria] = \"Fibra\"))",
+     "options": [
+      "KEEPFILTERS",
+      "ALL",
+      "VALUES",
+      "FILTER"
+     ],
+     "answer": 0,
+     "why": "KEEPFILTERS preserva a seleção existente."
+    },
+    {
+     "id": "keepfilters-5",
+     "type": "erro",
+     "q": "O autor queria que cada linha mostrasse sempre Fibra (350), mas as linhas Móvel e TV estão vazias. Porquê?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  KEEPFILTERS(\n    Produtos[Categoria] = \"Fibra\"))",
+     "options": [
+      "KEEPFILTERS faz interseção; para substituir deve remover KEEPFILTERS",
+      "Falta ALL(Vendas)",
+      "Fibra devia estar sem aspas",
+      "KEEPFILTERS só funciona com datas"
+     ],
+     "answer": 0,
+     "why": "O comportamento normal de CALCULATE já substitui o filtro da coluna."
+    }
+   ]
+  },
+  {
+   "id": "values",
+   "name": "VALUES",
+   "theme": "Filtros",
+   "summary": "Devolve uma tabela de uma coluna com os valores distintos visíveis no contexto atual.",
+   "syntax": "VALUES(<coluna ou tabela>)",
+   "example": "Cidades =\nCONCATENATEX(\n    VALUES(Clientes[Cidade]),\n    Clientes[Cidade], \", \",\n    Clientes[Cidade])",
+   "input": {
+    "cols": [
+     "Nome",
+     "Cidade",
+     "Segmento"
+    ],
+    "rows": [
+     [
+      "Ana",
+      "Lisboa",
+      "Residencial"
+     ],
+     [
+      "Rui",
+      "Porto",
+      "Residencial"
+     ],
+     [
+      "Eva",
+      "Lisboa",
+      "Empresas"
+     ],
+     [
+      "Tiago",
+      "Faro",
+      "Empresas"
+     ],
+     [
+      "Sara",
+      "Porto",
+      "Residencial"
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Segmento",
+     "Cidades"
+    ],
+    "rows": [
+     [
+      "Residencial",
+      "Lisboa, Porto"
+     ],
+     [
+      "Empresas",
+      "Faro, Lisboa"
+     ]
+    ]
+   },
+   "use": "Listar ou contar os valores selecionados, por exemplo as cidades de um segmento.",
+   "pitfall": "Se houver mais de um valor, VALUES não pode ser usada como valor único: use SELECTEDVALUE ou envolva em COUNTROWS ou CONCATENATEX.",
+   "questions": [
+    {
+     "id": "values-1",
+     "type": "resultado",
+     "q": "Clientes tem as cidades Lisboa, Porto, Lisboa, Porto e Faro, sem filtros. Qual o resultado?",
+     "code": "COUNTROWS(\n  VALUES(Clientes[Cidade]))",
+     "options": [
+      "5",
+      "2",
+      "3",
+      "1"
+     ],
+     "answer": 2,
+     "why": "Os valores distintos são Lisboa, Porto e Faro."
+    },
+    {
+     "id": "values-2",
+     "type": "resultado",
+     "q": "Clientes: Ana (Lisboa, Residencial), Rui (Porto, Residencial), Eva (Lisboa, Empresas). Filtro Segmento = Residencial. Qual o resultado?",
+     "code": "COUNTROWS(\n  VALUES(Clientes[Cidade]))",
+     "options": [
+      "3",
+      "1",
+      "2",
+      "0"
+     ],
+     "answer": 2,
+     "why": "Com o filtro ficam Ana e Rui: Lisboa e Porto."
+    },
+    {
+     "id": "values-3",
+     "type": "escolha",
+     "q": "Qual a diferença entre VALUES e DISTINCT numa coluna?",
+     "code": "",
+     "options": [
+      "VALUES ignora filtros e DISTINCT respeita-os",
+      "DISTINCT devolve duplicados",
+      "VALUES inclui a linha vazia criada por relações inválidas; DISTINCT não",
+      "VALUES devolve sempre um só valor"
+     ],
+     "answer": 2,
+     "why": "Ambas devolvem valores distintos, mas só VALUES pode incluir o vazio adicionado por integridade referencial."
+    },
+    {
+     "id": "values-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Nº Cidades =\nCOUNTROWS(\n    ___(Clientes[Cidade]))",
+     "options": [
+      "SELECTEDVALUE",
+      "SUM",
+      "EARLIER",
+      "VALUES"
+     ],
+     "answer": 3,
+     "why": "VALUES devolve a tabela de cidades distintas visíveis."
+    },
+    {
+     "id": "values-5",
+     "type": "erro",
+     "q": "Num cartão com várias cidades selecionadas esta medida dá erro. Porquê?",
+     "code": "Cidade =\nVALUES(Clientes[Cidade])",
+     "options": [
+      "Falta o nome da tabela",
+      "VALUES não aceita texto",
+      "Falta CALCULATE à volta",
+      "VALUES devolve uma tabela e há mais de um valor onde se esperava um só"
+     ],
+     "answer": 3,
+     "why": "Para um valor único use SELECTEDVALUE; para uma lista use CONCATENATEX."
+    }
+   ]
+  },
+  {
+   "id": "related",
+   "name": "RELATED",
+   "theme": "Relações",
+   "summary": "Vai buscar o valor de uma coluna da tabela do lado \"um\" a partir de uma linha do lado \"muitos\".",
+   "syntax": "RELATED(<coluna>)",
+   "example": "Categoria =\nRELATED(Produtos[Categoria])\n// coluna calculada em Vendas",
+   "input": {
+    "cols": [
+     "ProdutoID",
+     "Valor",
+     "Produtos[Categoria]"
+    ],
+    "rows": [
+     [
+      "P1",
+      100,
+      "Móvel"
+     ],
+     [
+      "P2",
+      200,
+      "Fibra"
+     ],
+     [
+      "P3",
+      50,
+      "TV"
+     ],
+     [
+      "P1",
+      80,
+      "Móvel"
+     ],
+     [
+      "P2",
+      150,
+      "Fibra"
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "ProdutoID",
+     "Valor",
+     "Categoria"
+    ],
+    "rows": [
+     [
+      "P1",
+      100,
+      "Móvel"
+     ],
+     [
+      "P2",
+      200,
+      "Fibra"
+     ],
+     [
+      "P3",
+      50,
+      "TV"
+     ],
+     [
+      "P1",
+      80,
+      "Móvel"
+     ],
+     [
+      "P2",
+      150,
+      "Fibra"
+     ]
+    ]
+   },
+   "use": "Trazer a categoria do produto para cada linha de vendas, ou filtrar vendas por categoria dentro de um iterador.",
+   "pitfall": "Precisa de contexto de linha e de uma relação. Só vai do lado muitos para o lado um; no sentido contrário use RELATEDTABLE.",
+   "questions": [
+    {
+     "id": "related-1",
+     "type": "escolha",
+     "q": "Em que tabela se escreve RELATED(Produtos[Categoria]) para funcionar?",
+     "code": "",
+     "options": [
+      "Em Vendas, o lado \"muitos\" da relação",
+      "Em Produtos, o lado \"um\" da relação",
+      "Em Calendário",
+      "Em qualquer tabela sem relação"
+     ],
+     "answer": 0,
+     "why": "RELATED sobe da linha de Vendas para a linha única de Produtos."
+    },
+    {
+     "id": "related-2",
+     "type": "resultado",
+     "q": "Vendas tem ProdutoID P9, que não existe em Produtos. Qual o resultado de RELATED(Produtos[Categoria]) nessa linha?",
+     "code": "",
+     "options": [
+      "Vazio (BLANK)",
+      "Erro de relação",
+      "Móvel",
+      "P9"
+     ],
+     "answer": 0,
+     "why": "Sem linha correspondente, RELATED devolve BLANK."
+    },
+    {
+     "id": "related-3",
+     "type": "completar",
+     "q": "Complete a coluna calculada em Vendas:",
+     "code": "Categoria =\n___(Produtos[Categoria])",
+     "options": [
+      "RELATEDTABLE",
+      "VALUES",
+      "RELATED",
+      "LOOKUPVALUE"
+     ],
+     "answer": 2,
+     "why": "RELATED traz o valor do lado um da relação."
+    },
+    {
+     "id": "related-4",
+     "type": "erro",
+     "q": "Esta coluna calculada em Produtos dá erro. Porquê?",
+     "code": "Total =\nRELATED(Vendas[Valor])",
+     "options": [
+      "Falta CALCULATE",
+      "Valor é uma coluna de texto",
+      "RELATED só aceita medidas",
+      "RELATED não vai do lado um para o lado muitos; deve usar RELATEDTABLE com agregação"
+     ],
+     "answer": 3,
+     "why": "Por exemplo SUMX(RELATEDTABLE(Vendas), Vendas[Valor])."
+    },
+    {
+     "id": "related-5",
+     "type": "escolha",
+     "q": "Como usar RELATED numa medida?",
+     "code": "",
+     "options": [
+      "Dentro de um iterador, como SUMX(Vendas, ... RELATED(...))",
+      "Diretamente, sem iterador",
+      "Dentro de VALUES",
+      "Não pode ser usada em medidas de forma nenhuma"
+     ],
+     "answer": 0,
+     "why": "O iterador cria o contexto de linha de que RELATED precisa."
+    }
+   ]
+  },
+  {
+   "id": "userelationship",
+   "name": "USERELATIONSHIP",
+   "theme": "Relações",
+   "summary": "Ativa temporariamente uma relação inativa do modelo dentro de um CALCULATE.",
+   "syntax": "USERELATIONSHIP(<coluna1>, <coluna2>)",
+   "example": "Vendas por Ativação =\nCALCULATE(\n    [Total Vendas],\n    USERELATIONSHIP(\n        Vendas[DataAtivação],\n        Calendário[Data]))",
+   "input": {
+    "cols": [
+     "Data",
+     "DataAtivação",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "2025-12-20",
+      "2026-01-05",
+      100
+     ],
+     [
+      "2025-11-10",
+      "2025-11-15",
+      50
+     ],
+     [
+      "2026-01-10",
+      "2026-01-20",
+      200
+     ],
+     [
+      "2025-12-28",
+      "2026-01-03",
+      30
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Ano",
+     "Por Data",
+     "Por Ativação"
+    ],
+    "rows": [
+     [
+      2025,
+      180,
+      50
+     ],
+     [
+      2026,
+      200,
+      330
+     ]
+    ]
+   },
+   "use": "Analisar vendas por uma segunda data, como a data de ativação do serviço, sem duplicar a Calendário.",
+   "pitfall": "Assume uma coluna extra Vendas[DataAtivação] com relação inativa a Calendário[Data]. A relação tem de existir no modelo; a função não a cria.",
+   "questions": [
+    {
+     "id": "userelationship-1",
+     "type": "escolha",
+     "q": "Onde pode ser usada USERELATIONSHIP?",
+     "code": "",
+     "options": [
+      "Como filtro dentro de CALCULATE ou CALCULATETABLE",
+      "Em qualquer expressão, como SUM",
+      "Só em colunas calculadas",
+      "Apenas em consultas Power Query"
+     ],
+     "answer": 0,
+     "why": "Só funciona como argumento de filtro dessas funções."
+    },
+    {
+     "id": "userelationship-2",
+     "type": "resultado",
+     "q": "Vendas A: Data 2026-01-31, Ativação 2026-02-02, valor 80. Vendas B: Data 2026-02-01, Ativação 2026-02-05, valor 20. Qual o resultado para fevereiro de 2026?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  USERELATIONSHIP(\n    Vendas[DataAtivação],\n    Calendário[Data]))",
+     "options": [
+      "20",
+      "80",
+      "100",
+      "0"
+     ],
+     "answer": 2,
+     "why": "Pela data de ativação ambas caem em fevereiro: 80 + 20 = 100."
+    },
+    {
+     "id": "userelationship-3",
+     "type": "escolha",
+     "q": "Ao usar USERELATIONSHIP(Vendas[DataAtivação], Calendário[Data]), o que acontece à relação ativa por Vendas[Data]?",
+     "code": "",
+     "options": [
+      "Continua ativa e as duas filtram",
+      "É apagada do modelo",
+      "Passa a ser de muitos para muitos",
+      "Fica desativada durante esse cálculo"
+     ],
+     "answer": 3,
+     "why": "Entre duas tabelas só uma relação está ativa de cada vez."
+    },
+    {
+     "id": "userelationship-4",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Por Ativação =\nCALCULATE(\n    [Total Vendas],\n    ___(\n        Vendas[DataAtivação],\n        Calendário[Data]))",
+     "options": [
+      "RELATED",
+      "CROSSFILTER",
+      "USERELATIONSHIP",
+      "KEEPFILTERS"
+     ],
+     "answer": 2,
+     "why": "Ativa a relação entre as duas colunas durante o cálculo."
+    },
+    {
+     "id": "userelationship-5",
+     "type": "erro",
+     "q": "Esta medida dá erro. Nunca foi criada nenhuma relação entre DataAtivação e Data. Qual o problema?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  USERELATIONSHIP(\n    Vendas[DataAtivação],\n    Calendário[Data]))",
+     "options": [
+      "Falta um terceiro argumento com o tipo",
+      "Calendário não pode ser usada",
+      "Falta ALL antes da coluna",
+      "USERELATIONSHIP não cria relações; a relação (inativa) tem de existir no modelo"
+     ],
+     "answer": 3,
+     "why": "A função só ativa uma relação já definida."
+    }
+   ]
+  },
+  {
+   "id": "switch",
+   "name": "SWITCH",
+   "theme": "Lógica",
+   "summary": "Compara uma expressão com vários valores e devolve o resultado do primeiro que coincidir.",
+   "syntax": "SWITCH(<expressão>, <valor1>, <resultado1> [, ...] [, <senão>])",
+   "example": "Escalão =\n// VAR guarda o valor uma só vez\nVAR v = [Total Vendas]\n// RETURN devolve o resultado final\nRETURN\nSWITCH(TRUE(),\n    v >= 1000, \"Ouro\",\n    v >= 500, \"Prata\",\n    \"Bronze\")",
+   "input": {
+    "cols": [
+     "Cliente",
+     "Total Vendas"
+    ],
+    "rows": [
+     [
+      "Ana",
+      1200
+     ],
+     [
+      "Rui",
+      500
+     ],
+     [
+      "Eva",
+      499
+     ],
+     [
+      "Tiago",
+      1000
+     ],
+     [
+      "Sara",
+      80
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cliente",
+     "Escalão"
+    ],
+    "rows": [
+     [
+      "Ana",
+      "Ouro"
+     ],
+     [
+      "Rui",
+      "Prata"
+     ],
+     [
+      "Eva",
+      "Bronze"
+     ],
+     [
+      "Tiago",
+      "Ouro"
+     ],
+     [
+      "Sara",
+      "Bronze"
+     ]
+    ]
+   },
+   "use": "Classificar clientes em escalões ou escolher cálculos conforme uma seleção, sem IFs encadeados.",
+   "pitfall": "Com SWITCH(TRUE(), ...) a ordem das condições importa: ganha a primeira verdadeira, por isso ponha as mais restritivas primeiro.",
+   "questions": [
+    {
+     "id": "switch-1",
+     "type": "escolha",
+     "q": "Qual a principal vantagem de VAR?",
+     "code": "",
+     "options": [
+      "Torna a medida visível no relatório",
+      "Permite alterar dados da tabela",
+      "Calcula a expressão uma só vez e reutiliza o valor com um nome legível",
+      "Remove os filtros do contexto"
+     ],
+     "answer": 2,
+     "why": "Evita repetir cálculos e torna o código mais claro."
+    },
+    {
+     "id": "switch-2",
+     "type": "resultado",
+     "q": "Qual o resultado desta medida?",
+     "code": "VAR a = 10\nVAR b = a * 2\nRETURN\n    a + b",
+     "options": [
+      "30",
+      "20",
+      "40",
+      "10"
+     ],
+     "answer": 0,
+     "why": "b = 20 e a + b = 10 + 20 = 30."
+    },
+    {
+     "id": "switch-3",
+     "type": "completar",
+     "q": "Complete para testar condições:",
+     "code": "SWITCH(\n    ___,\n    v >= 1000, \"Ouro\",\n    v >= 500, \"Prata\",\n    \"Bronze\")",
+     "options": [
+      "FALSE()",
+      "v",
+      "BLANK()",
+      "TRUE()"
+     ],
+     "answer": 3,
+     "why": "Cada condição é comparada com TRUE e ganha a primeira verdadeira."
+    },
+    {
+     "id": "switch-4",
+     "type": "erro",
+     "q": "Um cliente com 1200 aparece como Prata e nunca Ouro. Porquê?",
+     "code": "VAR v = 1200\nRETURN\nSWITCH(TRUE(),\n    v >= 500, \"Prata\",\n    v >= 1000, \"Ouro\",\n    \"Bronze\")",
+     "options": [
+      "SWITCH não aceita TRUE()",
+      "VAR não pode guardar números",
+      "A condição mais larga está primeiro; 1200 satisfaz-a antes de chegar a Ouro",
+      "Falta uma vírgula depois de RETURN"
+     ],
+     "answer": 2,
+     "why": "SWITCH pára na primeira condição verdadeira, por isso a ordem deve ser a mais restritiva primeiro."
+    },
+    {
+     "id": "switch-5",
+     "type": "escolha",
+     "q": "O que devolve SWITCH se nada coincidir e não houver valor por defeito?",
+     "code": "",
+     "options": [
+      "Um erro",
+      "Vazio (BLANK)",
+      "0",
+      "O primeiro resultado"
+     ],
+     "answer": 1,
+     "why": "Sem valor \"senão\" e sem correspondência, o resultado é BLANK."
+    }
+   ]
+  },
+  {
+   "id": "totalytd",
+   "name": "TOTALYTD",
+   "theme": "Tempo",
+   "summary": "Acumula uma expressão desde o início do ano até à data atual do contexto.",
+   "syntax": "TOTALYTD(<expressão>, <datas> [, <filtro>] [, <fim do ano>])",
+   "example": "Vendas YTD =\nTOTALYTD(\n    [Total Vendas],\n    Calendário[Data])",
+   "input": {
+    "cols": [
+     "Mês (2026)",
+     "Total Vendas"
+    ],
+    "rows": [
+     [
+      "Jan",
+      100
+     ],
+     [
+      "Fev",
+      150
+     ],
+     [
+      "Mar",
+      50
+     ],
+     [
+      "Abr",
+      200
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Mês (2026)",
+     "Vendas YTD"
+    ],
+    "rows": [
+     [
+      "Jan",
+      100
+     ],
+     [
+      "Fev",
+      250
+     ],
+     [
+      "Mar",
+      300
+     ],
+     [
+      "Abr",
+      500
+     ]
+    ]
+   },
+   "use": "Mostrar o acumulado do ano até cada mês.",
+   "pitfall": "Use a coluna de datas de uma tabela Calendário completa e sem lacunas, não a data da tabela de vendas.",
+   "questions": [
+    {
+     "id": "totalytd-1",
+     "type": "escolha",
+     "q": "TOTALYTD([Total Vendas], Calendário[Data]) equivale a que expressão?",
+     "code": "",
+     "options": [
+      "CALCULATE([Total Vendas], DATESYTD(Calendário[Data]))",
+      "CALCULATE([Total Vendas], ALL(Calendário))",
+      "SUMX(Calendário, [Total Vendas])",
+      "DATEADD([Total Vendas], -1, YEAR)"
+     ],
+     "answer": 0,
+     "why": "TOTALYTD é um atalho para CALCULATE com DATESYTD."
+    },
+    {
+     "id": "totalytd-2",
+     "type": "resultado",
+     "q": "Em 2026 as vendas são Jan 80, Fev 20 e Mar 100. Qual o resultado de Vendas YTD em março?",
+     "code": "",
+     "options": [
+      "100",
+      "120",
+      "300",
+      "200"
+     ],
+     "answer": 3,
+     "why": "O acumulado desde janeiro é 80 + 20 + 100 = 200."
+    },
+    {
+     "id": "totalytd-3",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Vendas YTD =\nTOTALYTD(\n    [Total Vendas],\n    ___[Data])",
+     "options": [
+      "Calendário",
+      "Vendas[Valor]",
+      "Produtos",
+      "ALL"
+     ],
+     "answer": 0,
+     "why": "As datas devem vir da tabela Calendário."
+    },
+    {
+     "id": "totalytd-4",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Vendas YTD =\nTOTALYTD(\n    Vendas[Valor],\n    Calendário[Data])",
+     "options": [
+      "Falta o terceiro argumento obrigatório",
+      "A expressão é uma coluna sem agregação; deve ser [Total Vendas] ou SUM(Vendas[Valor])",
+      "Calendário[Data] devia ser Vendas[Data]",
+      "TOTALYTD só aceita meses"
+     ],
+     "answer": 1,
+     "why": "Numa medida a expressão tem de devolver um valor único."
+    },
+    {
+     "id": "totalytd-5",
+     "type": "escolha",
+     "q": "Para que serve o argumento opcional \"06-30\" em TOTALYTD?",
+     "code": "",
+     "options": [
+      "Filtra só o mês de junho",
+      "Define a data de início da Calendário",
+      "Define a data de fecho do ano, para anos que não terminam em 31 de dezembro",
+      "Desloca as vendas 30 dias"
+     ],
+     "answer": 2,
+     "why": "O acumulado reinicia depois dessa data."
+    }
+   ]
+  },
+  {
+   "id": "sameperiodlastyear",
+   "name": "SAMEPERIODLASTYEAR",
+   "theme": "Tempo",
+   "summary": "Devolve as datas do período atual deslocadas um ano para trás.",
+   "syntax": "SAMEPERIODLASTYEAR(<datas>)",
+   "example": "Vendas AA =\nCALCULATE(\n    [Total Vendas],\n    SAMEPERIODLASTYEAR(\n        Calendário[Data]))",
+   "input": {
+    "cols": [
+     "Ano",
+     "Mês",
+     "Total Vendas"
+    ],
+    "rows": [
+     [
+      2025,
+      "Jan",
+      100
+     ],
+     [
+      2025,
+      "Fev",
+      120
+     ],
+     [
+      2026,
+      "Jan",
+      130
+     ],
+     [
+      2026,
+      "Fev",
+      90
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Ano",
+     "Mês",
+     "Total Vendas",
+     "Vendas AA"
+    ],
+    "rows": [
+     [
+      2025,
+      "Jan",
+      100,
+      "(vazio)"
+     ],
+     [
+      2025,
+      "Fev",
+      120,
+      "(vazio)"
+     ],
+     [
+      2026,
+      "Jan",
+      130,
+      100
+     ],
+     [
+      2026,
+      "Fev",
+      90,
+      120
+     ]
+    ]
+   },
+   "use": "Comparar o mês ou trimestre atual com o mesmo período do ano passado.",
+   "pitfall": "Devolve uma tabela de datas, por isso tem de estar dentro de CALCULATE. Precisa de uma Calendário contínua.",
+   "questions": [
+    {
+     "id": "sameperiodlastyear-1",
+     "type": "escolha",
+     "q": "O que devolve SAMEPERIODLASTYEAR?",
+     "code": "",
+     "options": [
+      "O valor das vendas do ano passado",
+      "Uma tabela de datas do mesmo período um ano antes",
+      "Uma data única",
+      "Um texto com o ano"
+     ],
+     "answer": 1,
+     "why": "É usada como filtro dentro de CALCULATE."
+    },
+    {
+     "id": "sameperiodlastyear-2",
+     "type": "resultado",
+     "q": "Em março de 2026 há vendas de 200 e em março de 2025 de 150. Qual o resultado de Vendas AA em março de 2026?",
+     "code": "",
+     "options": [
+      "200",
+      "150",
+      "350",
+      "50"
+     ],
+     "answer": 1,
+     "why": "A medida avalia o mesmo período um ano antes: março de 2025."
+    },
+    {
+     "id": "sameperiodlastyear-3",
+     "type": "completar",
+     "q": "Complete a medida:",
+     "code": "Vendas AA =\nCALCULATE(\n    [Total Vendas],\n    ___(Calendário[Data]))",
+     "options": [
+      "DATESYTD",
+      "TOTALYTD",
+      "ALL",
+      "SAMEPERIODLASTYEAR"
+     ],
+     "answer": 3,
+     "why": "Desloca as datas do contexto um ano para trás."
+    },
+    {
+     "id": "sameperiodlastyear-4",
+     "type": "erro",
+     "q": "Esta medida dá erro. Porquê?",
+     "code": "Vendas AA =\nSAMEPERIODLASTYEAR(\n    Calendário[Data])",
+     "options": [
+      "Falta o argumento do ano",
+      "Calendário[Data] é texto",
+      "Não pode ser usada em medidas",
+      "A função devolve uma tabela; falta CALCULATE com [Total Vendas]"
+     ],
+     "answer": 3,
+     "why": "Uma medida tem de devolver um valor único."
+    },
+    {
+     "id": "sameperiodlastyear-5",
+     "type": "escolha",
+     "q": "Qual a opção para comparar com dois anos atrás?",
+     "code": "",
+     "options": [
+      "SAMEPERIODLASTYEAR(Calendário[Data], 2)",
+      "TOTALYTD com -2",
+      "ALL(Calendário[Ano]) - 2",
+      "DATEADD(Calendário[Data], -2, YEAR)"
+     ],
+     "answer": 3,
+     "why": "SAMEPERIODLASTYEAR só recua um ano; DATEADD permite escolher o intervalo."
+    }
+   ]
+  },
+  {
+   "id": "dateadd",
+   "name": "DATEADD",
+   "theme": "Tempo",
+   "summary": "Desloca as datas do contexto um número de intervalos (dia, mês, trimestre ou ano).",
+   "syntax": "DATEADD(<datas>, <número>, <intervalo>)",
+   "example": "Vendas Mês Anterior =\nCALCULATE(\n    [Total Vendas],\n    DATEADD(\n        Calendário[Data],\n        -1, MONTH))",
+   "input": {
+    "cols": [
+     "Mês (2026)",
+     "Total Vendas"
+    ],
+    "rows": [
+     [
+      "Jan",
+      100
+     ],
+     [
+      "Fev",
+      150
+     ],
+     [
+      "Mar",
+      120
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Mês (2026)",
+     "Total Vendas",
+     "Mês Anterior"
+    ],
+    "rows": [
+     [
+      "Jan",
+      100,
+      "(vazio)"
+     ],
+     [
+      "Fev",
+      150,
+      100
+     ],
+     [
+      "Mar",
+      120,
+      150
+     ]
+    ]
+   },
+   "use": "Comparar com o mês, trimestre ou ano anterior de forma flexível.",
+   "pitfall": "Número negativo recua e positivo avança. A coluna de datas tem de ser contínua e sem lacunas.",
+   "questions": [
+    {
+     "id": "dateadd-1",
+     "type": "resultado",
+     "q": "Em abril de 2026 as vendas são 300 e em março de 2026 são 280. Qual o resultado em abril?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  DATEADD(\n    Calendário[Data],\n    -1, MONTH))",
+     "options": [
+      "280",
+      "300",
+      "580",
+      "20"
+     ],
+     "answer": 0,
+     "why": "O contexto recua um mês, de abril para março."
+    },
+    {
+     "id": "dateadd-2",
+     "type": "completar",
+     "q": "Complete para obter o mês anterior:",
+     "code": "DATEADD(\n    Calendário[Data],\n    ___, MONTH)",
+     "options": [
+      "1",
+      "-1",
+      "0",
+      "MONTH"
+     ],
+     "answer": 1,
+     "why": "Um número negativo desloca as datas para trás."
+    },
+    {
+     "id": "dateadd-3",
+     "type": "erro",
+     "q": "Esta medida devolve o mês seguinte em vez do anterior. Porquê?",
+     "code": "CALCULATE(\n  [Total Vendas],\n  DATEADD(\n    Calendário[Data],\n    1, MONTH))",
+     "options": [
+      "MONTH devia ser DAY",
+      "Falta ALL",
+      "DATEADD só recua",
+      "O número é positivo e desloca para a frente; deve ser -1"
+     ],
+     "answer": 3,
+     "why": "Valores positivos avançam, negativos recuam."
+    },
+    {
+     "id": "dateadd-4",
+     "type": "escolha",
+     "q": "Qual destes NÃO é um intervalo válido em DATEADD?",
+     "code": "",
+     "options": [
+      "DAY",
+      "QUARTER",
+      "YEAR",
+      "WEEK"
+     ],
+     "answer": 3,
+     "why": "Os intervalos válidos são DAY, MONTH, QUARTER e YEAR."
+    },
+    {
+     "id": "dateadd-5",
+     "type": "escolha",
+     "q": "Que requisito têm as datas usadas em DATEADD?",
+     "code": "",
+     "options": [
+      "Devem ser texto",
+      "Devem vir da tabela Vendas",
+      "Devem ser contínuas, sem dias em falta, tipicamente de uma tabela Calendário",
+      "Devem estar ordenadas por valor"
+     ],
+     "answer": 2,
+     "why": "Datas com lacunas geram erros ou resultados incorretos."
+    }
+   ]
+  }
+ ]
+}

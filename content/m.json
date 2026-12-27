@@ -1,0 +1,2492 @@
+{
+ "lang": "m",
+ "commands": [
+  {
+   "id": "let-in",
+   "name": "let ... in",
+   "theme": "Base",
+   "summary": "Define passos nomeados com let e devolve com in o passo que forma o resultado final da query.",
+   "syntax": "let Passo1 = expr1, Passo2 = expr2 in Passo2",
+   "example": "let\n    Origem = Vendas,\n    Filtrado = Table.SelectRows(\n        Origem, each [Valor] > 20),\n    Total = Table.RowCount(Filtrado)\nin\n    Total",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ],
+     [
+      "Lisboa",
+      15
+     ],
+     [
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Total"
+    ],
+    "rows": [
+     [
+      2
+     ]
+    ]
+   },
+   "use": "Cada passo aplicado no Editor do Power Query é uma linha dentro de let, o que permite ler e editar a query no Editor Avançado.",
+   "pitfall": "Os passos separam-se por vírgula, mas não pode haver vírgula depois do último. As palavras let e in são minúsculas, porque o M diferencia maiúsculas de minúsculas.",
+   "questions": [
+    {
+     "id": "let-in-1",
+     "type": "escolha",
+     "q": "O que faz a palavra in no fim de uma expressão let?",
+     "code": "",
+     "options": [
+      "Termina o ciclo de repetição do let",
+      "Indica qual o passo devolvido como resultado final",
+      "Importa uma tabela de outro ficheiro",
+      "Aplica todos os passos em simultâneo"
+     ],
+     "answer": 1,
+     "why": "O in escolhe a expressão cujo valor é o resultado da query; os restantes passos servem de apoio."
+    },
+    {
+     "id": "let-in-2",
+     "type": "resultado",
+     "q": "Que valor devolve esta expressão?",
+     "code": "let\n    a = 2,\n    b = a * 3,\n    c = b + 1\nin\n    b",
+     "options": [
+      "7",
+      "2",
+      "8",
+      "6"
+     ],
+     "answer": 3,
+     "why": "O in devolve b, que é 2 * 3 = 6. O passo c é calculado apenas se for pedido e não afeta o resultado."
+    },
+    {
+     "id": "let-in-3",
+     "type": "completar",
+     "q": "Complete para que a query devolva o total.",
+     "code": "let\n    Origem = Vendas,\n    Soma = List.Sum(Origem[Valor])\n___\n    Soma",
+     "options": [
+      "in",
+      "return",
+      "then",
+      "out"
+     ],
+     "answer": 0,
+     "why": "Depois do último passo escreve-se in seguido do nome do passo a devolver."
+    },
+    {
+     "id": "let-in-4",
+     "type": "erro",
+     "q": "Esta query dá erro de sintaxe. Porquê?",
+     "code": "let\n    a = 1,\n    b = a + 1,\nin\n    b",
+     "options": [
+      "O passo b não pode usar o passo a",
+      "O in devia estar em maiúsculas",
+      "Há uma vírgula a mais depois do último passo",
+      "Falta um ponto e vírgula no fim"
+     ],
+     "answer": 2,
+     "why": "Entre passos usa-se vírgula, mas o último passo não leva vírgula antes de in."
+    },
+    {
+     "id": "let-in-5",
+     "type": "escolha",
+     "q": "Como se escreve um passo cujo nome tem espaços?",
+     "code": "",
+     "options": [
+      "\"Valor Total\" = List.Sum(...)",
+      "[Valor Total] = List.Sum(...)",
+      "#\"Valor Total\" = List.Sum(...)",
+      "'Valor Total' = List.Sum(...)"
+     ],
+     "answer": 2,
+     "why": "Nomes com espaços ou carateres especiais usam a sintaxe #\"nome\". É o que o Power Query gera para passos como #\"Linhas Filtradas\"."
+    }
+   ]
+  },
+  {
+   "id": "each-underscore",
+   "name": "each e _",
+   "theme": "Base",
+   "summary": "each cria uma função de um argumento, e _ é esse argumento: a linha atual, o item atual da lista ou o valor atual.",
+   "syntax": "each expressão   // equivale a (_) => expressão",
+   "example": "Table.AddColumn(\n    Vendas,\n    \"Dobro\",\n    each [Valor] * 2\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ],
+     [
+      "Lisboa",
+      15
+     ],
+     [
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Valor",
+     "Dobro"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40,
+      80
+     ],
+     [
+      "Porto",
+      30,
+      60
+     ],
+     [
+      "Lisboa",
+      15,
+      30
+     ],
+     [
+      "Faro",
+      20,
+      40
+     ]
+    ]
+   },
+   "use": "Escrever condições e cálculos linha a linha em Table.SelectRows, Table.AddColumn e List.Transform sem declarar a função.",
+   "pitfall": "Em funções de tabela, _ é a linha inteira (um registo), por isso _ * 2 falha; [Valor] * 2 é uma abreviatura de _[Valor] * 2. Em funções de lista, _ é o item.",
+   "questions": [
+    {
+     "id": "each-underscore-1",
+     "type": "escolha",
+     "q": "Qual é equivalente a each [Valor] * 2?",
+     "code": "",
+     "options": [
+      "(_) => _[Valor] * 2",
+      "(Valor) => Valor * 2",
+      "_ => [Valor] * 2 * _",
+      "function(_) { [Valor] * 2 }"
+     ],
+     "answer": 0,
+     "why": "O each é açúcar sintático para uma função com parâmetro chamado _, e [Valor] é a abreviatura de _[Valor]."
+    },
+    {
+     "id": "each-underscore-2",
+     "type": "resultado",
+     "q": "Que lista devolve esta expressão?",
+     "code": "List.Transform(\n    {1, 2, 3},\n    each _ * 10\n)",
+     "options": [
+      "{1, 2, 3}",
+      "{10}",
+      "{11, 12, 13}",
+      "{10, 20, 30}"
+     ],
+     "answer": 3,
+     "why": "O _ toma cada item da lista, um de cada vez, e multiplica-o por 10."
+    },
+    {
+     "id": "each-underscore-3",
+     "type": "completar",
+     "q": "Complete para manter os números maiores que 4.",
+     "code": "List.Select(\n    {1, 5, 8, 3},\n    each ___ > 4\n)",
+     "options": [
+      "[_]",
+      "_",
+      "Valor",
+      "this"
+     ],
+     "answer": 1,
+     "why": "Numa lista, _ é o item atual, pelo que each _ > 4 devolve {5, 8}."
+    },
+    {
+     "id": "each-underscore-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "Table.AddColumn(\n    Vendas, \"Dobro\",\n    each _ * 2\n)",
+     "options": [
+      "each não pode ser usado em Table.AddColumn",
+      "_ é a linha inteira, não o valor; devia ser [Valor] * 2",
+      "O nome Dobro é reservado",
+      "Falta indicar o tipo da coluna"
+     ],
+     "answer": 1,
+     "why": "Em Table.AddColumn, _ é um registo com todas as colunas da linha. Multiplicar um registo por 2 não é possível."
+    },
+    {
+     "id": "each-underscore-5",
+     "type": "escolha",
+     "q": "Em List.Transform({\"a\", \"b\"}, each Text.Upper(_)), o que é _?",
+     "code": "",
+     "options": [
+      "A lista inteira",
+      "O índice do item",
+      "A primeira coluna da tabela",
+      "O item atual da lista"
+     ],
+     "answer": 3,
+     "why": "Em listas, o each recebe um item de cada vez. O resultado é {\"A\", \"B\"}."
+    }
+   ]
+  },
+  {
+   "id": "table-selectrows",
+   "name": "Table.SelectRows",
+   "theme": "Linhas",
+   "summary": "Mantém apenas as linhas da tabela para as quais a condição devolve verdadeiro.",
+   "syntax": "Table.SelectRows(table as table, condition as function) as table",
+   "example": "Table.SelectRows(\n    Vendas,\n    each [Cidade] = \"Lisboa\"\n        and [Valor] >= 20\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Quantidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      2,
+      40
+     ],
+     [
+      "Porto",
+      1,
+      30
+     ],
+     [
+      "Lisboa",
+      3,
+      15
+     ],
+     [
+      "Faro",
+      1,
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Quantidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      2,
+      40
+     ]
+    ]
+   },
+   "use": "Filtrar vendas de uma cidade ou acima de um valor mínimo antes de calcular totais.",
+   "pitfall": "Os textos são comparados com distinção entre maiúsculas e minúsculas: \"lisboa\" não é igual a \"Lisboa\". Para combinar condições usa-se and, or e not, não && nem ||.",
+   "questions": [
+    {
+     "id": "table-selectrows-1",
+     "type": "escolha",
+     "q": "O que devolve Table.SelectRows se nenhuma linha cumprir a condição?",
+     "code": "",
+     "options": [
+      "Uma tabela vazia com as mesmas colunas",
+      "Um erro",
+      "O valor null",
+      "A tabela original sem filtro"
+     ],
+     "answer": 0,
+     "why": "Não ocorre erro: o resultado é uma tabela com zero linhas e a estrutura de colunas mantida."
+    },
+    {
+     "id": "table-selectrows-2",
+     "type": "resultado",
+     "q": "A tabela tem Cidade e Valor: (Lisboa, 40), (Porto, 30), (Faro, 20), (Lisboa, 15). Quantas linhas devolve?",
+     "code": "Table.RowCount(\n    Table.SelectRows(T, each\n        [Valor] > 20\n        or [Cidade] = \"Faro\")\n)",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "answer": 2,
+     "why": "Lisboa 40 e Porto 30 passam por Valor > 20, Faro passa pela segunda condição. Lisboa 15 falha ambas."
+    },
+    {
+     "id": "table-selectrows-3",
+     "type": "completar",
+     "q": "Complete para excluir a cidade Porto.",
+     "code": "Table.SelectRows(\n    Vendas,\n    each [Cidade] ___ \"Porto\"\n)",
+     "options": [
+      "!=",
+      "not =",
+      "<>",
+      "=!"
+     ],
+     "answer": 2,
+     "why": "O operador de diferença em M é <>. O != não existe."
+    },
+    {
+     "id": "table-selectrows-4",
+     "type": "erro",
+     "q": "A tabela tem linhas de Lisboa, mas este código devolve 0 linhas. Porquê?",
+     "code": "Table.SelectRows(\n    Vendas,\n    each [Cidade] = \"lisboa\"\n)",
+     "options": [
+      "A comparação distingue maiúsculas: \"lisboa\" difere de \"Lisboa\"",
+      "Falta a palavra and no fim",
+      "[Cidade] devia ser Cidade",
+      "Table.SelectRows só filtra números"
+     ],
+     "answer": 0,
+     "why": "Em M a igualdade de texto é sensível a maiúsculas. Seria preciso \"Lisboa\" ou normalizar com Text.Lower."
+    },
+    {
+     "id": "table-selectrows-5",
+     "type": "escolha",
+     "q": "Como se combinam duas condições que têm de ser ambas verdadeiras?",
+     "code": "",
+     "options": [
+      "[Valor] > 20 && [Cidade] = \"Faro\"",
+      "[Valor] > 20 AND [Cidade] = \"Faro\"",
+      "[Valor] > 20 & [Cidade] = \"Faro\"",
+      "[Valor] > 20 and [Cidade] = \"Faro\""
+     ],
+     "answer": 3,
+     "why": "Os operadores lógicos de M são and, or e not, em minúsculas. O & é concatenação."
+    }
+   ]
+  },
+  {
+   "id": "table-sort",
+   "name": "Table.Sort",
+   "theme": "Linhas",
+   "summary": "Ordena as linhas por uma ou mais colunas, cada uma ascendente ou descendente.",
+   "syntax": "Table.Sort(table as table, comparisonCriteria as any) as table",
+   "example": "Table.Sort(\n    Vendas,\n    {{\"Cidade\", Order.Ascending},\n     {\"Valor\", Order.Descending}}\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      15
+     ],
+     [
+      "Porto",
+      30
+     ],
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Faro",
+      20
+     ],
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Lisboa",
+      15
+     ],
+     [
+      "Porto",
+      30
+     ]
+    ]
+   },
+   "use": "Ordenar as vendas por cidade e, dentro de cada cidade, da maior para a menor, antes de mostrar um top.",
+   "pitfall": "A ordem não é garantida depois de passos posteriores como junções ou agrupamentos, por isso ordene o mais tarde possível. Com várias colunas, cada critério é uma lista dentro da lista exterior.",
+   "questions": [
+    {
+     "id": "table-sort-1",
+     "type": "escolha",
+     "q": "Que ordem é usada se só indicar o nome da coluna, como em Table.Sort(Vendas, {\"Valor\"})?",
+     "code": "",
+     "options": [
+      "Descendente",
+      "Ascendente",
+      "A ordem em que as linhas estão",
+      "Dá erro"
+     ],
+     "answer": 1,
+     "why": "Sem Order.Descending, a ordem por omissão é ascendente (Order.Ascending)."
+    },
+    {
+     "id": "table-sort-2",
+     "type": "resultado",
+     "q": "A tabela T tem Valor = 40, 15, 30, 20 (por esta ordem). Que lista devolve?",
+     "code": "Table.Sort(T,\n    {{\"Valor\", Order.Descending}}\n)[Valor]",
+     "options": [
+      "{15, 20, 30, 40}",
+      "{40, 30, 20, 15}",
+      "{40, 15, 30, 20}",
+      "{40}"
+     ],
+     "answer": 1,
+     "why": "Ordena do maior para o menor e [Valor] extrai a coluna como lista."
+    },
+    {
+     "id": "table-sort-3",
+     "type": "completar",
+     "q": "Complete para ter o maior valor primeiro.",
+     "code": "Table.Sort(\n    Vendas,\n    {{\"Valor\", ___}}\n)",
+     "options": [
+      "Order.Desc",
+      "Order.Max",
+      "Descending",
+      "Order.Descending"
+     ],
+     "answer": 3,
+     "why": "A constante correta é Order.Descending, com D maiúsculo, como todos os nomes M."
+    },
+    {
+     "id": "table-sort-4",
+     "type": "erro",
+     "q": "A tabela tem a coluna Cidade, mas este código dá erro. Porquê?",
+     "code": "Table.Sort(\n    Vendas,\n    {{\"cidade\", Order.Ascending}}\n)",
+     "options": [
+      "Os nomes distinguem maiúsculas: a coluna cidade não existe",
+      "Order.Ascending só funciona com números",
+      "Falta um terceiro argumento",
+      "Não se pode ordenar uma coluna de texto"
+     ],
+     "answer": 0,
+     "why": "Em M, cidade e Cidade são nomes diferentes."
+    },
+    {
+     "id": "table-sort-5",
+     "type": "escolha",
+     "q": "O que faz {{\"Cidade\", Order.Ascending}, {\"Valor\", Order.Descending}}?",
+     "code": "",
+     "options": [
+      "Ordena por Valor e, em empate, por Cidade",
+      "Ordena as duas colunas em separado",
+      "Ordena por Cidade e, em empate, por Valor decrescente",
+      "Ordena Cidade a descer e Valor a subir"
+     ],
+     "answer": 2,
+     "why": "A ordem dos critérios na lista define a prioridade: o primeiro é o critério principal."
+    }
+   ]
+  },
+  {
+   "id": "table-distinct",
+   "name": "Table.Distinct",
+   "theme": "Linhas",
+   "summary": "Remove linhas duplicadas, comparando todas as colunas ou apenas as indicadas.",
+   "syntax": "Table.Distinct(table as table, optional equationCriteria as any) as table",
+   "example": "Table.Distinct(\n    Vendas,\n    {\"ClienteID\"}\n)",
+   "input": {
+    "cols": [
+     "ClienteID",
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      101,
+      "Lisboa",
+      40
+     ],
+     [
+      102,
+      "Porto",
+      30
+     ],
+     [
+      101,
+      "Lisboa",
+      15
+     ],
+     [
+      103,
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "ClienteID",
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      101,
+      "Lisboa",
+      40
+     ],
+     [
+      102,
+      "Porto",
+      30
+     ],
+     [
+      103,
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "use": "Obter um cliente por linha, ou uma lista de cidades sem repetições, para usar como dimensão.",
+   "pitfall": "Com a lista de colunas, o resto das colunas é mantido e fica a primeira linha de cada grupo. Para obter só a coluna, selecione-a primeiro. A comparação distingue maiúsculas.",
+   "questions": [
+    {
+     "id": "table-distinct-1",
+     "type": "escolha",
+     "q": "O que compara Table.Distinct(Vendas) sem o segundo argumento?",
+     "code": "",
+     "options": [
+      "Apenas a primeira coluna",
+      "Apenas colunas de texto",
+      "Todas as colunas da linha",
+      "Só o ClienteID"
+     ],
+     "answer": 2,
+     "why": "Sem critério, duas linhas são duplicadas apenas se todas as colunas forem iguais."
+    },
+    {
+     "id": "table-distinct-2",
+     "type": "resultado",
+     "q": "A tabela T tem (ClienteID, Valor): (101, 40), (102, 30), (101, 40), (101, 15). Que valor devolve?",
+     "code": "Table.RowCount(\n    Table.Distinct(T)\n)",
+     "options": [
+      "3",
+      "2",
+      "4",
+      "1"
+     ],
+     "answer": 0,
+     "why": "Só a terceira linha repete a primeira por completo. As linhas (101, 40), (102, 30) e (101, 15) ficam."
+    },
+    {
+     "id": "table-distinct-3",
+     "type": "completar",
+     "q": "Complete para ficar com uma linha por cidade.",
+     "code": "Table.Distinct(\n    Vendas, {___}\n)",
+     "options": [
+      "Cidade",
+      "[Cidade]",
+      "\"cidade\"",
+      "\"Cidade\""
+     ],
+     "answer": 3,
+     "why": "A lista leva os nomes das colunas como texto, e o nome tem de coincidir em maiúsculas."
+    },
+    {
+     "id": "table-distinct-4",
+     "type": "erro",
+     "q": "O colega espera só a coluna ClienteID, mas recebe todas as colunas. Qual é o equívoco?",
+     "code": "Table.Distinct(\n    Vendas, {\"ClienteID\"}\n)",
+     "options": [
+      "Falta o argumento optional",
+      "A lista só define a comparação; as colunas todas são mantidas",
+      "Distinct devolve sempre a tabela original",
+      "ClienteID tem de ser número"
+     ],
+     "answer": 1,
+     "why": "Para ficar com uma coluna sem repetições, use Table.SelectColumns antes de Table.Distinct."
+    },
+    {
+     "id": "table-distinct-5",
+     "type": "escolha",
+     "q": "Cidade tem os valores \"Lisboa\" e \"lisboa\". Quantas linhas ficam após Table.Distinct(T, {\"Cidade\"})?",
+     "code": "",
+     "options": [
+      "1",
+      "2",
+      "0",
+      "Dá erro"
+     ],
+     "answer": 1,
+     "why": "A comparação por omissão distingue maiúsculas de minúsculas, por isso os dois valores são diferentes."
+    }
+   ]
+  },
+  {
+   "id": "table-selectcolumns",
+   "name": "Table.SelectColumns",
+   "theme": "Colunas",
+   "summary": "Devolve só as colunas indicadas, pela ordem em que as indicar.",
+   "syntax": "Table.SelectColumns(table as table, columns as any, optional missingField as nullable number) as table",
+   "example": "Table.SelectColumns(\n    Vendas,\n    {\"Valor\", \"Cidade\"}\n)",
+   "input": {
+    "cols": [
+     "Data",
+     "Cidade",
+     "Quantidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "2026-01-05",
+      "Lisboa",
+      2,
+      40
+     ],
+     [
+      "2026-01-06",
+      "Porto",
+      1,
+      30
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Valor",
+     "Cidade"
+    ],
+    "rows": [
+     [
+      40,
+      "Lisboa"
+     ],
+     [
+      30,
+      "Porto"
+     ]
+    ]
+   },
+   "use": "Ficar só com as colunas necessárias antes de carregar para o modelo, o que reduz o tamanho do ficheiro.",
+   "pitfall": "Se uma coluna não existir dá erro, a não ser que use MissingField.Ignore ou MissingField.UseNull. Os nomes são sensíveis a maiúsculas.",
+   "questions": [
+    {
+     "id": "table-selectcolumns-1",
+     "type": "escolha",
+     "q": "Em que ordem ficam as colunas de Table.SelectColumns(Vendas, {\"Valor\", \"Cidade\"})?",
+     "code": "",
+     "options": [
+      "Cidade, Valor",
+      "A ordem original da tabela",
+      "Alfabética",
+      "Valor, Cidade"
+     ],
+     "answer": 3,
+     "why": "A ordem do resultado segue a ordem da lista, não a da tabela de origem."
+    },
+    {
+     "id": "table-selectcolumns-2",
+     "type": "resultado",
+     "q": "T tem as colunas A, B e C. Que lista devolve?",
+     "code": "Table.ColumnNames(\n    Table.SelectColumns(\n        T, {\"C\", \"A\"}))",
+     "options": [
+      "{\"C\", \"A\"}",
+      "{\"A\", \"C\"}",
+      "{\"A\", \"B\", \"C\"}",
+      "{\"B\"}"
+     ],
+     "answer": 0,
+     "why": "O resultado tem as colunas C e A, nessa ordem."
+    },
+    {
+     "id": "table-selectcolumns-3",
+     "type": "completar",
+     "q": "Complete para ignorar a coluna Desconto se não existir.",
+     "code": "Table.SelectColumns(\n    Vendas,\n    {\"Desconto\", \"Valor\"},\n    ___\n)",
+     "options": [
+      "MissingField.Skip",
+      "MissingField.Null",
+      "MissingField.Ignore",
+      "Ignore.Missing"
+     ],
+     "answer": 2,
+     "why": "MissingField.Ignore omite as colunas em falta; só Valor ficaria no resultado."
+    },
+    {
+     "id": "table-selectcolumns-4",
+     "type": "erro",
+     "q": "A tabela tem a coluna Valor, mas este código dá erro. Porquê?",
+     "code": "Table.SelectColumns(\n    Vendas, {\"valor\"}\n)",
+     "options": [
+      "SelectColumns exige duas colunas ou mais",
+      "Falta o argumento MissingField",
+      "Os nomes de colunas distinguem maiúsculas: valor não existe",
+      "Valor é uma palavra reservada"
+     ],
+     "answer": 2,
+     "why": "O erro \"coluna não encontrada\" resulta de valor ser diferente de Valor."
+    },
+    {
+     "id": "table-selectcolumns-5",
+     "type": "escolha",
+     "q": "O que faz MissingField.UseNull quando uma coluna pedida não existe?",
+     "code": "",
+     "options": [
+      "Cria a coluna preenchida com null",
+      "Ignora a coluna",
+      "Devolve uma tabela vazia",
+      "Dá erro na mesma"
+     ],
+     "answer": 0,
+     "why": "Com UseNull o esquema do resultado fica estável, com a coluna em falta a null."
+    }
+   ]
+  },
+  {
+   "id": "table-removecolumns",
+   "name": "Table.RemoveColumns",
+   "theme": "Colunas",
+   "summary": "Remove as colunas indicadas e mantém todas as outras.",
+   "syntax": "Table.RemoveColumns(table as table, columns as any, optional missingField as nullable number) as table",
+   "example": "Table.RemoveColumns(\n    Vendas,\n    {\"ClienteID\", \"ProdutoID\"}\n)",
+   "input": {
+    "cols": [
+     "Data",
+     "ClienteID",
+     "ProdutoID",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "2026-01-05",
+      101,
+      1,
+      40
+     ],
+     [
+      "2026-01-06",
+      102,
+      2,
+      30
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Data",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "2026-01-05",
+      40
+     ],
+     [
+      "2026-01-06",
+      30
+     ]
+    ]
+   },
+   "use": "Eliminar chaves técnicas e colunas de apoio que não são precisas no relatório.",
+   "pitfall": "Se a coluna não existir dá erro (use MissingField.Ignore). Remover colunas mantém as colunas novas da origem, ao contrário de Table.SelectColumns, que as descarta.",
+   "questions": [
+    {
+     "id": "table-removecolumns-1",
+     "type": "escolha",
+     "q": "Qual a diferença quando a origem ganha uma coluna nova?",
+     "code": "",
+     "options": [
+      "Ambas a mantêm",
+      "Ambas a descartam",
+      "RemoveColumns dá erro",
+      "RemoveColumns mantém-na; SelectColumns descarta-a"
+     ],
+     "answer": 3,
+     "why": "RemoveColumns lista o que sai, por isso o resto fica. SelectColumns lista o que fica, por isso o resto sai."
+    },
+    {
+     "id": "table-removecolumns-2",
+     "type": "resultado",
+     "q": "T tem as colunas A, B, C e D. Que lista devolve?",
+     "code": "Table.ColumnNames(\n    Table.RemoveColumns(\n        T, {\"B\", \"D\"}))",
+     "options": [
+      "{\"B\", \"D\"}",
+      "{\"A\", \"C\"}",
+      "{\"A\", \"B\", \"C\", \"D\"}",
+      "{\"C\", \"A\"}"
+     ],
+     "answer": 1,
+     "why": "Saem B e D; ficam A e C pela ordem original."
+    },
+    {
+     "id": "table-removecolumns-3",
+     "type": "completar",
+     "q": "Complete para remover só a coluna Cidade.",
+     "code": "Table.RemoveColumns(\n    Vendas, ___\n)",
+     "options": [
+      "{Cidade}",
+      "{\"Cidade\"}",
+      "[\"Cidade\"]",
+      "[Cidade]"
+     ],
+     "answer": 1,
+     "why": "Os nomes são texto e vão numa lista. {Cidade} sem aspas seria um identificador inexistente."
+    },
+    {
+     "id": "table-removecolumns-4",
+     "type": "erro",
+     "q": "A coluna Desconto já não existe na origem e a query falha. Qual é a correção?",
+     "code": "Table.RemoveColumns(\n    Vendas, {\"Desconto\"}\n)",
+     "options": [
+      "Trocar por Table.Remove",
+      "Escrever Desconto sem aspas",
+      "Usar each antes da lista",
+      "Acrescentar MissingField.Ignore como terceiro argumento"
+     ],
+     "answer": 3,
+     "why": "Por omissão, uma coluna em falta é um erro. O terceiro argumento permite ignorá-la."
+    },
+    {
+     "id": "table-removecolumns-5",
+     "type": "escolha",
+     "q": "Qual a função gerada pelo comando Remover Outras Colunas do ecrã do Power Query?",
+     "code": "",
+     "options": [
+      "Table.SelectColumns",
+      "Table.RemoveColumns",
+      "Table.Distinct",
+      "Table.Skip"
+     ],
+     "answer": 0,
+     "why": "Remover outras colunas indica as colunas a manter, que é o papel de Table.SelectColumns."
+    }
+   ]
+  },
+  {
+   "id": "table-renamecolumns",
+   "name": "Table.RenameColumns",
+   "theme": "Colunas",
+   "summary": "Muda o nome de uma ou mais colunas, com uma lista de pares {nomeAntigo, nomeNovo}.",
+   "syntax": "Table.RenameColumns(table as table, renames as list, optional missingField as nullable number) as table",
+   "example": "Table.RenameColumns(\n    Vendas,\n    {{\"Valor\", \"Receita\"},\n     {\"Cidade\", \"Localidade\"}}\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Localidade",
+     "Receita"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ]
+    ]
+   },
+   "use": "Dar nomes legíveis e consistentes às colunas antes de as usar no modelo e nas medidas DAX.",
+   "pitfall": "Cada renomeação é uma lista de dois textos dentro da lista exterior. Os passos seguintes que usem o nome antigo deixam de funcionar. O novo nome não pode já existir.",
+   "questions": [
+    {
+     "id": "table-renamecolumns-1",
+     "type": "escolha",
+     "q": "Qual o formato do segundo argumento?",
+     "code": "",
+     "options": [
+      "Registo [antigo = novo]",
+      "Texto \"antigo=novo\"",
+      "Lista de pares {antigo, novo}",
+      "Lista simples dos novos nomes"
+     ],
+     "answer": 2,
+     "why": "Mesmo para uma só coluna o argumento é uma lista que contém um par."
+    },
+    {
+     "id": "table-renamecolumns-2",
+     "type": "resultado",
+     "q": "T tem as colunas Valor e Qtd. Que lista devolve?",
+     "code": "Table.ColumnNames(\n    Table.RenameColumns(T,\n        {{\"Valor\", \"Receita\"}}))",
+     "options": [
+      "{\"Valor\", \"Receita\"}",
+      "{\"Receita\"}",
+      "{\"Receita\", \"Qtd\"}",
+      "{\"Qtd\", \"Receita\"}"
+     ],
+     "answer": 2,
+     "why": "Só Valor muda de nome; a posição das colunas é mantida."
+    },
+    {
+     "id": "table-renamecolumns-3",
+     "type": "completar",
+     "q": "Complete para renomear Valor para Receita.",
+     "code": "Table.RenameColumns(\n    Vendas, {___}\n)",
+     "options": [
+      "{\"Valor\", \"Receita\"}",
+      "\"Valor\", \"Receita\"",
+      "{\"Receita\", \"Valor\"}",
+      "{\"Valor\" = \"Receita\"}"
+     ],
+     "answer": 0,
+     "why": "Um par {antigo, novo} dentro da lista exterior. A ordem antigo, novo é obrigatória."
+    },
+    {
+     "id": "table-renamecolumns-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "Table.RenameColumns(\n    Vendas,\n    {\"Valor\", \"Receita\"}\n)",
+     "options": [
+      "Receita é um nome reservado",
+      "Falta o terceiro argumento",
+      "Só se pode renomear uma coluna de cada vez",
+      "Falta uma lista dentro da lista: {{\"Valor\", \"Receita\"}}"
+     ],
+     "answer": 3,
+     "why": "Cada elemento da lista tem de ser um par; aqui os elementos são dois textos soltos."
+    },
+    {
+     "id": "table-renamecolumns-5",
+     "type": "escolha",
+     "q": "A tabela já tem uma coluna Receita. O que acontece ao renomear Valor para Receita?",
+     "code": "",
+     "options": [
+      "As duas colunas são fundidas",
+      "Erro por nome de coluna duplicado",
+      "A coluna Receita antiga é substituída",
+      "O nome fica Receita2"
+     ],
+     "answer": 1,
+     "why": "As colunas de uma tabela têm nomes únicos; o M não os renomeia automaticamente."
+    }
+   ]
+  },
+  {
+   "id": "table-transformcolumntypes",
+   "name": "Table.TransformColumnTypes",
+   "theme": "Colunas",
+   "summary": "Converte o tipo de dados de colunas, opcionalmente com uma cultura para interpretar números e datas em texto.",
+   "syntax": "Table.TransformColumnTypes(table as table, typeTransformations as list, optional culture as nullable text) as table",
+   "example": "Table.TransformColumnTypes(\n    Vendas,\n    {{\"Valor\", type number}},\n    \"pt-PT\"\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      "12,50"
+     ],
+     [
+      "Porto",
+      "7,00"
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      12.5
+     ],
+     [
+      "Porto",
+      7
+     ]
+    ]
+   },
+   "use": "Garantir tipos corretos (número, data, texto) depois de importar ficheiros CSV, onde tudo chega como texto.",
+   "pitfall": "Sem a cultura certa, \"12,50\" pode ser lido com a convenção errada. Os valores que não convertem ficam como Error na célula, sem falhar a query inteira.",
+   "questions": [
+    {
+     "id": "table-transformcolumntypes-1",
+     "type": "escolha",
+     "q": "Para que serve o terceiro argumento, por exemplo \"pt-PT\"?",
+     "code": "",
+     "options": [
+      "Muda o idioma dos nomes das colunas",
+      "Define as regras para ler números e datas em texto",
+      "Traduz os valores de texto",
+      "Define o separador de colunas do ficheiro"
+     ],
+     "answer": 1,
+     "why": "Com pt-PT, a vírgula é separador decimal. Com en-US seria separador de milhares."
+    },
+    {
+     "id": "table-transformcolumntypes-2",
+     "type": "resultado",
+     "q": "Que valor devolve a expressão?",
+     "code": "Table.TransformColumnTypes(\n    #table({\"V\"}, {{\"3,5\"}}),\n    {{\"V\", type number}},\n    \"pt-PT\"\n)[V]{0}",
+     "options": [
+      "35",
+      "\"3,5\"",
+      "Erro",
+      "3.5"
+     ],
+     "answer": 3,
+     "why": "Em pt-PT a vírgula é decimal, pelo que \"3,5\" passa a 3,5."
+    },
+    {
+     "id": "table-transformcolumntypes-3",
+     "type": "completar",
+     "q": "Complete para Quantidade ficar como número inteiro.",
+     "code": "Table.TransformColumnTypes(\n    Vendas,\n    {{\"Quantidade\", ___}}\n)",
+     "options": [
+      "Int64.Type",
+      "type integer",
+      "Integer",
+      "type int"
+     ],
+     "answer": 0,
+     "why": "Int64.Type é o tipo inteiro de 64 bits. O M não tem type integer."
+    },
+    {
+     "id": "table-transformcolumntypes-4",
+     "type": "erro",
+     "q": "Este código dá erro de nome não reconhecido. Porquê?",
+     "code": "Table.TransformColumnTypes(\n    Vendas,\n    {{\"Valor\", number}}\n)",
+     "options": [
+      "Valor devia estar sem aspas",
+      "Falta a cultura",
+      "Falta a palavra type: type number",
+      "number exige maiúscula inicial"
+     ],
+     "answer": 2,
+     "why": "Os tipos primitivos escrevem-se com type: type number, type text, type date."
+    },
+    {
+     "id": "table-transformcolumntypes-5",
+     "type": "escolha",
+     "q": "Uma célula de texto \"abc\" é convertida para type number. O que acontece?",
+     "code": "",
+     "options": [
+      "A query falha de imediato",
+      "A célula passa a 0",
+      "Essa célula fica com Error; as outras convertem-se",
+      "A célula passa a null"
+     ],
+     "answer": 2,
+     "why": "O erro fica na célula. Pode tratá-lo com try ... otherwise ou removê-lo com Table.RemoveRowsWithErrors."
+    }
+   ]
+  },
+  {
+   "id": "table-addcolumn",
+   "name": "Table.AddColumn",
+   "theme": "Colunas",
+   "summary": "Acrescenta uma coluna nova calculada linha a linha.",
+   "syntax": "Table.AddColumn(table as table, newColumnName as text, columnGenerator as function, optional columnType as nullable type) as table",
+   "example": "Table.AddColumn(\n    Vendas,\n    \"PrecoUnit\",\n    each [Valor] / [Quantidade],\n    type number\n)",
+   "input": {
+    "cols": [
+     "Quantidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      2,
+      40
+     ],
+     [
+      1,
+      30
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      1,
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Quantidade",
+     "Valor",
+     "PrecoUnit"
+    ],
+    "rows": [
+     [
+      2,
+      40,
+      20
+     ],
+     [
+      1,
+      30,
+      30
+     ],
+     [
+      3,
+      15,
+      5
+     ],
+     [
+      1,
+      20,
+      20
+     ]
+    ]
+   },
+   "use": "Criar colunas calculadas como preço unitário, escalões ou chaves compostas antes de carregar para o modelo.",
+   "pitfall": "Sem o quarto argumento a coluna fica com tipo any e convém definir o tipo. O nome da nova coluna não pode já existir; para alterar uma coluna existente use Table.TransformColumns.",
+   "questions": [
+    {
+     "id": "table-addcolumn-1",
+     "type": "escolha",
+     "q": "O que faz o quarto argumento, type number?",
+     "code": "",
+     "options": [
+      "Define o tipo de dados da nova coluna",
+      "Converte as outras colunas para número",
+      "Obriga o cálculo a devolver inteiros",
+      "Define a posição da coluna"
+     ],
+     "answer": 0,
+     "why": "O argumento é opcional, mas evita ter de converter o tipo num passo à parte."
+    },
+    {
+     "id": "table-addcolumn-2",
+     "type": "resultado",
+     "q": "T tem Valor = 40, 30, 15 (por esta ordem). Que lista devolve?",
+     "code": "Table.AddColumn(T, \"N\", each\n    if [Valor] >= 30\n    then \"Alto\" else \"Baixo\"\n)[N]",
+     "options": [
+      "{\"Alto\", \"Baixo\", \"Baixo\"}",
+      "{\"Baixo\", \"Alto\", \"Alto\"}",
+      "{\"Alto\", \"Alto\", \"Alto\"}",
+      "{\"Alto\", \"Alto\", \"Baixo\"}"
+     ],
+     "answer": 3,
+     "why": "30 >= 30 é verdadeiro, por isso só o 15 fica Baixo."
+    },
+    {
+     "id": "table-addcolumn-3",
+     "type": "completar",
+     "q": "Complete para juntar Cidade e ClienteID numa chave.",
+     "code": "Table.AddColumn(Vendas, \"Chave\",\n    each [Cidade] ___\n        Text.From([ClienteID]))",
+     "options": [
+      "+",
+      "&",
+      "||",
+      ","
+     ],
+     "answer": 1,
+     "why": "Em M concatena-se texto com &. O + só funciona com números."
+    },
+    {
+     "id": "table-addcolumn-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "Table.AddColumn(\n    Vendas, \"Valor\",\n    each [Valor] * 2\n)",
+     "options": [
+      "Falta o tipo da coluna",
+      "Já existe uma coluna Valor; o nome da nova tem de ser único",
+      "[Valor] não pode ser multiplicado",
+      "Falta a palavra and"
+     ],
+     "answer": 1,
+     "why": "Para modificar uma coluna existente use Table.TransformColumns, ou dê outro nome à coluna nova."
+    },
+    {
+     "id": "table-addcolumn-5",
+     "type": "escolha",
+     "q": "Que tipo tem a coluna nova se omitir o quarto argumento?",
+     "code": "",
+     "options": [
+      "number",
+      "text",
+      "O tipo do primeiro valor calculado",
+      "any (sem tipo definido)"
+     ],
+     "answer": 3,
+     "why": "O M não infere o tipo; a coluna fica any e deve ser convertida depois."
+    }
+   ]
+  },
+  {
+   "id": "table-transformcolumns",
+   "name": "Table.TransformColumns",
+   "theme": "Colunas",
+   "summary": "Aplica uma função ao valor de cada célula de colunas existentes, sem criar colunas novas.",
+   "syntax": "Table.TransformColumns(table as table, transformOperations as list, optional defaultTransformation as nullable function, optional missingField as nullable number) as table",
+   "example": "Table.TransformColumns(\n    Vendas,\n    {{\"Cidade\", Text.Upper, type text},\n     {\"Valor\", each _ * 1.23,\n      type number}}\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      10
+     ],
+     [
+      "Porto",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "LISBOA",
+      12.3
+     ],
+     [
+      "PORTO",
+      24.6
+     ]
+    ]
+   },
+   "use": "Limpar texto (maiúsculas, espaços) ou ajustar valores, por exemplo acrescentar IVA, na própria coluna.",
+   "pitfall": "A função recebe o valor da célula (use _), não a linha, por isso [Valor] falha. Sem o tipo no terceiro elemento do par, o tipo da coluna pode ficar any.",
+   "questions": [
+    {
+     "id": "table-transformcolumns-1",
+     "type": "escolha",
+     "q": "O que recebe a função em {\"Valor\", each _ * 2}?",
+     "code": "",
+     "options": [
+      "O valor da célula da coluna Valor",
+      "A linha inteira como registo",
+      "A coluna inteira como lista",
+      "O nome da coluna"
+     ],
+     "answer": 0,
+     "why": "Em Table.TransformColumns a função é aplicada a cada célula individual."
+    },
+    {
+     "id": "table-transformcolumns-2",
+     "type": "resultado",
+     "q": "T tem N = \"ab\", \"Cd\". Que lista devolve?",
+     "code": "Table.TransformColumns(\n    T, {{\"N\", Text.Upper}}\n)[N]",
+     "options": [
+      "{\"ab\", \"Cd\"}",
+      "{\"Ab\", \"Cd\"}",
+      "{\"AB\", \"CD\"}",
+      "{\"AB\"}"
+     ],
+     "answer": 2,
+     "why": "Text.Upper passa todas as letras a maiúsculas, em cada célula."
+    },
+    {
+     "id": "table-transformcolumns-3",
+     "type": "completar",
+     "q": "Complete para duplicar o valor de cada célula.",
+     "code": "Table.TransformColumns(\n    Vendas,\n    {{\"Valor\", each ___ * 2}}\n)",
+     "options": [
+      "[Valor]",
+      "Valor",
+      "_",
+      "[_]"
+     ],
+     "answer": 2,
+     "why": "Aqui _ é o valor da célula; [Valor] só funciona quando _ é um registo."
+    },
+    {
+     "id": "table-transformcolumns-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "Table.TransformColumns(\n    Vendas,\n    {{\"Valor\", each [Valor] * 2}}\n)",
+     "options": [
+      "_ é um número, não um registo: devia ser _ * 2",
+      "Falta type number no fim",
+      "Valor não pode ser transformado",
+      "Falta o argumento defaultTransformation"
+     ],
+     "answer": 0,
+     "why": "[Valor] aplica-se a registos. A função recebe o número da célula, por isso o acesso a campo falha."
+    },
+    {
+     "id": "table-transformcolumns-5",
+     "type": "escolha",
+     "q": "Em {\"Cidade\", Text.Trim, type text}, para que serve type text?",
+     "code": "",
+     "options": [
+      "Converte o resultado para texto antes de Trim",
+      "Obriga a coluna a ter texto no início",
+      "Define o idioma do texto",
+      "Define o tipo da coluna após a transformação"
+     ],
+     "answer": 3,
+     "why": "O terceiro elemento do par é opcional e fixa o tipo do resultado."
+    }
+   ]
+  },
+  {
+   "id": "table-nestedjoin",
+   "name": "Table.NestedJoin",
+   "theme": "Combinar",
+   "summary": "Junta duas tabelas por colunas-chave, guardando as linhas correspondentes numa coluna de tabelas aninhadas.",
+   "syntax": "Table.NestedJoin(table1 as table, key1 as any, table2 as any, key2 as any, newColumnName as text, optional joinKind as nullable number, optional keyEqualityComparers as nullable list) as table",
+   "example": "Table.NestedJoin(\n    Vendas, {\"ProdutoID\"},\n    Produtos, {\"ProdutoID\"},\n    \"Prod\", JoinKind.LeftOuter\n)",
+   "input": {
+    "cols": [
+     "ProdutoID",
+     "Valor"
+    ],
+    "rows": [
+     [
+      1,
+      40
+     ],
+     [
+      2,
+      30
+     ],
+     [
+      9,
+      15
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "ProdutoID",
+     "Valor",
+     "Prod"
+    ],
+    "rows": [
+     [
+      1,
+      40,
+      "Table"
+     ],
+     [
+      2,
+      30,
+      "Table"
+     ],
+     [
+      9,
+      15,
+      "Table (vazia)"
+     ]
+    ]
+   },
+   "use": "Ligar as vendas ao catálogo de produtos para obter o nome e a categoria (Móvel, Fibra, TV).",
+   "pitfall": "O resultado traz uma coluna de tabelas, não colunas planas: falta expandir com Table.ExpandTableColumn. Se omitir joinKind, é usado JoinKind.LeftOuter.",
+   "questions": [
+    {
+     "id": "table-nestedjoin-1",
+     "type": "escolha",
+     "q": "Que tipo de junção é usado se omitir o argumento joinKind?",
+     "code": "",
+     "options": [
+      "JoinKind.Inner",
+      "JoinKind.LeftOuter",
+      "JoinKind.FullOuter",
+      "JoinKind.RightOuter"
+     ],
+     "answer": 1,
+     "why": "Por omissão mantêm-se todas as linhas da primeira tabela, com ou sem correspondência."
+    },
+    {
+     "id": "table-nestedjoin-2",
+     "type": "resultado",
+     "q": "Vendas tem ProdutoID 1, 2, 9. Produtos tem ProdutoID 1, 2. Que valor devolve?",
+     "code": "Table.RowCount(\n    Table.NestedJoin(\n        Vendas, {\"ProdutoID\"},\n        Produtos, {\"ProdutoID\"},\n        \"P\", JoinKind.Inner))",
+     "options": [
+      "3",
+      "2",
+      "1",
+      "5"
+     ],
+     "answer": 1,
+     "why": "A junção interior só mantém as linhas com correspondência; o produto 9 sai."
+    },
+    {
+     "id": "table-nestedjoin-3",
+     "type": "completar",
+     "q": "Complete para obter as vendas sem produto correspondente.",
+     "code": "Table.NestedJoin(\n    Vendas, {\"ProdutoID\"},\n    Produtos, {\"ProdutoID\"},\n    \"P\", ___\n)",
+     "options": [
+      "JoinKind.RightAnti",
+      "JoinKind.Inner",
+      "JoinKind.FullOuter",
+      "JoinKind.LeftAnti"
+     ],
+     "answer": 3,
+     "why": "LeftAnti devolve as linhas da tabela da esquerda que não têm correspondência na da direita."
+    },
+    {
+     "id": "table-nestedjoin-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "Table.NestedJoin(\n    Vendas,\n    {\"ProdutoID\", \"Cidade\"},\n    Produtos, {\"ProdutoID\"},\n    \"P\"\n)",
+     "options": [
+      "As listas de chaves têm tamanhos diferentes",
+      "Falta o argumento joinKind",
+      "A coluna P é reservada",
+      "Cidade não pode ser chave"
+     ],
+     "answer": 0,
+     "why": "Cada coluna-chave de uma tabela é comparada com a da outra, por isso o número de chaves tem de coincidir."
+    },
+    {
+     "id": "table-nestedjoin-5",
+     "type": "escolha",
+     "q": "Depois de Table.NestedJoin, cada célula da nova coluna mostra Table. Que função planifica a coluna?",
+     "code": "",
+     "options": [
+      "Table.Combine",
+      "Table.Pivot",
+      "Table.ExpandTableColumn",
+      "Table.TransformColumns"
+     ],
+     "answer": 2,
+     "why": "Table.ExpandTableColumn transforma a coluna de tabelas em colunas normais."
+    }
+   ]
+  },
+  {
+   "id": "table-expandtablecolumn",
+   "name": "Table.ExpandTableColumn",
+   "theme": "Combinar",
+   "summary": "Expande uma coluna de tabelas aninhadas em colunas normais, com a opção de as renomear.",
+   "syntax": "Table.ExpandTableColumn(table as table, column as text, columnNames as list, optional newColumnNames as nullable list) as table",
+   "example": "Table.ExpandTableColumn(\n    Juncao, \"Prod\",\n    {\"Produto\", \"Categoria\"},\n    {\"Produto\", \"Categoria\"}\n)",
+   "input": {
+    "cols": [
+     "ProdutoID",
+     "Valor",
+     "Prod"
+    ],
+    "rows": [
+     [
+      1,
+      40,
+      "Table"
+     ],
+     [
+      2,
+      30,
+      "Table"
+     ],
+     [
+      9,
+      15,
+      "Table (vazia)"
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "ProdutoID",
+     "Valor",
+     "Produto",
+     "Categoria"
+    ],
+    "rows": [
+     [
+      1,
+      40,
+      "Plano M",
+      "Móvel"
+     ],
+     [
+      2,
+      30,
+      "Fibra 500",
+      "Fibra"
+     ],
+     [
+      9,
+      15,
+      null,
+      null
+     ]
+    ]
+   },
+   "use": "Trazer o nome e a categoria do produto para a tabela de vendas depois de um merge.",
+   "pitfall": "Se a tabela aninhada tiver várias linhas, a linha exterior repete-se. Se um nome expandido já existir na tabela exterior, dá erro, a não ser que o renomeie no quarto argumento.",
+   "questions": [
+    {
+     "id": "table-expandtablecolumn-1",
+     "type": "escolha",
+     "q": "A tabela aninhada de uma linha de Vendas tem 2 linhas. Quantas linhas resultam dessa linha ao expandir?",
+     "code": "",
+     "options": [
+      "1, com os valores somados",
+      "1, só a primeira linha",
+      "2, com os dados da linha exterior repetidos",
+      "Dá erro"
+     ],
+     "answer": 2,
+     "why": "A expansão multiplica a linha exterior por cada linha da tabela aninhada."
+    },
+    {
+     "id": "table-expandtablecolumn-2",
+     "type": "resultado",
+     "q": "A tabela tem 2 linhas: a primeira tem uma tabela aninhada com 3 linhas, a segunda uma tabela vazia. Quantas linhas tem após expandir?",
+     "code": "Table.RowCount(\n    Table.ExpandTableColumn(\n        T, \"X\", {\"A\"}))",
+     "options": [
+      "4",
+      "3",
+      "5",
+      "2"
+     ],
+     "answer": 0,
+     "why": "3 linhas da primeira e 1 da segunda, que fica com null, porque a expansão não elimina linhas."
+    },
+    {
+     "id": "table-expandtablecolumn-3",
+     "type": "completar",
+     "q": "Complete para a coluna expandida se chamar CategoriaProd.",
+     "code": "Table.ExpandTableColumn(\n    Juncao, \"Prod\",\n    {\"Categoria\"},\n    ___\n)",
+     "options": [
+      "\"CategoriaProd\"",
+      "{\"Categoria\", \"CategoriaProd\"}",
+      "{CategoriaProd}",
+      "{\"CategoriaProd\"}"
+     ],
+     "answer": 3,
+     "why": "O quarto argumento é uma lista de novos nomes, na mesma ordem da lista de colunas a expandir."
+    },
+    {
+     "id": "table-expandtablecolumn-4",
+     "type": "erro",
+     "q": "A tabela exterior já tem ProdutoID. Este código dá erro. Porquê?",
+     "code": "Table.ExpandTableColumn(\n    Juncao, \"Prod\",\n    {\"ProdutoID\", \"Produto\"}\n)",
+     "options": [
+      "Produto não pode ser expandido",
+      "ProdutoID já existe; é preciso renomear no quarto argumento",
+      "Falta o nome da coluna em lista",
+      "Falta each"
+     ],
+     "answer": 1,
+     "why": "Os nomes das colunas têm de ser únicos. O quarto argumento permite dar outro nome, como Prod.ProdutoID."
+    },
+    {
+     "id": "table-expandtablecolumn-5",
+     "type": "escolha",
+     "q": "O que identifica o segundo argumento, \"Prod\"?",
+     "code": "",
+     "options": [
+      "A tabela a juntar",
+      "O nome, em texto, da coluna com as tabelas aninhadas",
+      "O prefixo das colunas novas",
+      "O nome da tabela de origem"
+     ],
+     "answer": 1,
+     "why": "É o nome da coluna de tabelas na tabela exterior, escrito como texto."
+    }
+   ]
+  },
+  {
+   "id": "table-combine",
+   "name": "Table.Combine",
+   "theme": "Combinar",
+   "summary": "Empilha várias tabelas, uma a seguir à outra, alinhando as colunas pelo nome.",
+   "syntax": "Table.Combine(tables as list, optional columns as any) as table",
+   "example": "Table.Combine(\n    {Vendas2025, Vendas2026}\n)",
+   "input": {
+    "cols": [
+     "Origem",
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Vendas2025",
+      "Lisboa",
+      40
+     ],
+     [
+      "Vendas2025",
+      "Porto",
+      30
+     ],
+     [
+      "Vendas2026",
+      "Lisboa",
+      15
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ],
+     [
+      "Lisboa",
+      15
+     ]
+    ]
+   },
+   "use": "Juntar ficheiros mensais ou anuais com a mesma estrutura numa única tabela de vendas.",
+   "pitfall": "As colunas são emparelhadas pelo nome (com maiúsculas e minúsculas) e não pela posição. Uma coluna com nome diferente cria uma coluna nova, com null nas outras linhas. Não remove duplicados.",
+   "questions": [
+    {
+     "id": "table-combine-1",
+     "type": "escolha",
+     "q": "Como emparelha Table.Combine as colunas de tabelas diferentes?",
+     "code": "",
+     "options": [
+      "Pela posição",
+      "Pelo tipo de dados",
+      "Só pela primeira tabela",
+      "Pelo nome"
+     ],
+     "answer": 3,
+     "why": "Colunas com o mesmo nome ficam alinhadas; as que faltam numa tabela ficam a null."
+    },
+    {
+     "id": "table-combine-2",
+     "type": "resultado",
+     "q": "T1 tem as colunas A e B. T2 tem as colunas B e C. Que lista devolve?",
+     "code": "Table.ColumnNames(\n    Table.Combine({T1, T2})\n)",
+     "options": [
+      "{\"A\", \"B\", \"C\"}",
+      "{\"A\", \"B\"}",
+      "{\"B\"}",
+      "{\"A\", \"B\", \"B\", \"C\"}"
+     ],
+     "answer": 0,
+     "why": "O resultado tem a união das colunas: A, B e C. Os valores em falta ficam a null."
+    },
+    {
+     "id": "table-combine-3",
+     "type": "completar",
+     "q": "Complete para juntar Vendas2025 e Vendas2026.",
+     "code": "Table.Combine(\n    ___\n)",
+     "options": [
+      "Vendas2025, Vendas2026",
+      "[Vendas2025, Vendas2026]",
+      "{Vendas2025, Vendas2026}",
+      "(Vendas2025, Vendas2026)"
+     ],
+     "answer": 2,
+     "why": "O primeiro argumento é uma lista de tabelas, escrita entre chavetas."
+    },
+    {
+     "id": "table-combine-4",
+     "type": "erro",
+     "q": "Depois deste passo, Valor tem null nas linhas de 2026 e surgiu uma coluna valor. Qual é a causa?",
+     "code": "Table.Combine(\n    {Vendas2025, Vendas2026}\n)",
+     "options": [
+      "Table.Combine ignora a segunda tabela",
+      "Falta o argumento columns",
+      "Na tabela de 2026 a coluna chama-se valor; os nomes distinguem maiúsculas",
+      "A coluna Valor tem tipo diferente"
+     ],
+     "answer": 2,
+     "why": "Valor e valor são nomes diferentes. Renomeie a coluna antes de combinar."
+    },
+    {
+     "id": "table-combine-5",
+     "type": "escolha",
+     "q": "A tabela A tem 3 linhas e a B tem 2, com uma linha igual. Quantas linhas tem Table.Combine({A, B})?",
+     "code": "",
+     "options": [
+      "5",
+      "4",
+      "3",
+      "2"
+     ],
+     "answer": 0,
+     "why": "Table.Combine só empilha; não elimina duplicados. Para isso use Table.Distinct."
+    }
+   ]
+  },
+  {
+   "id": "table-group",
+   "name": "Table.Group",
+   "theme": "Agrupar",
+   "summary": "Agrupa as linhas por uma ou mais colunas-chave e calcula agregações para cada grupo.",
+   "syntax": "Table.Group(table as table, key as any, aggregatedColumns as list, optional groupKind as nullable number, optional comparer as nullable function) as table",
+   "example": "Table.Group(\n    Vendas, {\"Cidade\"},\n    {{\"Total\",\n      each List.Sum([Valor]),\n      type number},\n     {\"Linhas\",\n      each Table.RowCount(_),\n      Int64.Type}}\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ],
+     [
+      "Lisboa",
+      15
+     ],
+     [
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Total",
+     "Linhas"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      55,
+      2
+     ],
+     [
+      "Porto",
+      30,
+      1
+     ],
+     [
+      "Faro",
+      20,
+      1
+     ]
+    ]
+   },
+   "use": "Obter o total de vendas e o número de linhas por cidade, equivalente a uma tabela dinâmica fixa.",
+   "pitfall": "Dentro do each, _ é a sub-tabela do grupo, por isso [Valor] é a lista de valores desse grupo. Por omissão o agrupamento é global (GroupKind.Global); GroupKind.Local agrupa só linhas consecutivas.",
+   "questions": [
+    {
+     "id": "table-group-1",
+     "type": "escolha",
+     "q": "Dentro de each List.Sum([Valor]) numa agregação de Table.Group, o que é [Valor]?",
+     "code": "",
+     "options": [
+      "Um único número",
+      "A coluna Valor da tabela inteira",
+      "O nome da coluna em texto",
+      "A lista dos valores da coluna Valor desse grupo"
+     ],
+     "answer": 3,
+     "why": "O each recebe a sub-tabela do grupo; a coluna dessa sub-tabela é uma lista, por isso se usa List.Sum."
+    },
+    {
+     "id": "table-group-2",
+     "type": "resultado",
+     "q": "T tem Cidade: Lisboa, Porto, Lisboa, Lisboa. Que valor tem N para Lisboa?",
+     "code": "Table.Group(T, {\"Cidade\"},\n    {{\"N\",\n      each Table.RowCount(_),\n      Int64.Type}})",
+     "options": [
+      "1",
+      "3",
+      "2",
+      "4"
+     ],
+     "answer": 1,
+     "why": "Lisboa aparece em três linhas e o agrupamento é global, por isso N = 3."
+    },
+    {
+     "id": "table-group-3",
+     "type": "completar",
+     "q": "Complete para obter o maior valor de cada grupo.",
+     "code": "{{\"Maior\",\n  each ___([Valor]),\n  type number}}",
+     "options": [
+      "Table.Max",
+      "List.Max",
+      "Number.Max",
+      "Max"
+     ],
+     "answer": 1,
+     "why": "Sobre a lista de valores do grupo usa-se List.Max."
+    },
+    {
+     "id": "table-group-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "Table.Group(\n    Vendas, {\"Cidade\"},\n    {{\"Total\",\n      each Sum([Valor])}}\n)",
+     "options": [
+      "Falta o argumento GroupKind",
+      "Cidade tem de ser uma lista",
+      "[Valor] não pode estar dentro de each",
+      "Não existe a função Sum; é List.Sum"
+     ],
+     "answer": 3,
+     "why": "Em M as funções têm o prefixo do tipo: List.Sum, List.Max, Table.RowCount."
+    },
+    {
+     "id": "table-group-5",
+     "type": "escolha",
+     "q": "Cidade tem os valores A, A, B, A. Quantos grupos devolve Table.Group com GroupKind.Local na chave Cidade?",
+     "code": "",
+     "options": [
+      "3",
+      "2",
+      "1",
+      "4"
+     ],
+     "answer": 0,
+     "why": "O agrupamento local só junta linhas consecutivas: A, A | B | A."
+    }
+   ]
+  },
+  {
+   "id": "table-pivot",
+   "name": "Table.Pivot",
+   "theme": "Agrupar",
+   "summary": "Transforma os valores de uma coluna em colunas novas, agregando os valores de outra coluna.",
+   "syntax": "Table.Pivot(table as table, pivotValues as list, attributeColumn as text, valueColumn as text, optional aggregationFunction as nullable function) as table",
+   "example": "Table.Pivot(\n    Dados,\n    {\"Móvel\", \"Fibra\", \"TV\"},\n    \"Categoria\",\n    \"Valor\",\n    List.Sum\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Categoria",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      "Móvel",
+      40
+     ],
+     [
+      "Lisboa",
+      "Fibra",
+      30
+     ],
+     [
+      "Porto",
+      "Móvel",
+      20
+     ],
+     [
+      "Porto",
+      "TV",
+      15
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Móvel",
+     "Fibra",
+     "TV"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40,
+      30,
+      null
+     ],
+     [
+      "Porto",
+      20,
+      null,
+      15
+     ]
+    ]
+   },
+   "use": "Obter uma matriz com as cidades em linhas e as categorias em colunas, pronta para comparar vendas.",
+   "pitfall": "As outras colunas definem cada linha do resultado. Sem função de agregação, se houver duas linhas para a mesma combinação dá erro. A lista pivotValues tem de existir; costuma usar-se List.Distinct.",
+   "questions": [
+    {
+     "id": "table-pivot-1",
+     "type": "escolha",
+     "q": "Para que serve o argumento pivotValues?",
+     "code": "",
+     "options": [
+      "Lista as colunas a somar",
+      "Lista as cidades a manter",
+      "Lista os valores que passam a ser nomes de colunas",
+      "Define a ordem das linhas"
+     ],
+     "answer": 2,
+     "why": "Cada valor da lista (por exemplo Móvel, Fibra, TV) origina uma coluna no resultado."
+    },
+    {
+     "id": "table-pivot-2",
+     "type": "resultado",
+     "q": "Dados tem (Cidade, Categoria, Valor): (Lisboa, Móvel, 40), (Lisboa, Móvel, 10), (Porto, Fibra, 5). Com pivotValues {\"Móvel\", \"Fibra\"} e List.Sum, qual o valor de Móvel em Lisboa?",
+     "code": "Table.Pivot(\n    Dados, {\"Móvel\", \"Fibra\"},\n    \"Categoria\", \"Valor\",\n    List.Sum)",
+     "options": [
+      "40",
+      "10",
+      "50",
+      "null"
+     ],
+     "answer": 2,
+     "why": "As duas linhas de Lisboa e Móvel são agregadas com List.Sum: 40 + 10 = 50."
+    },
+    {
+     "id": "table-pivot-3",
+     "type": "completar",
+     "q": "Complete para obter os valores distintos de Categoria.",
+     "code": "Table.Pivot(\n    Dados,\n    List.Distinct(Dados[___]),\n    \"Categoria\", \"Valor\",\n    List.Sum)",
+     "options": [
+      "Categoria",
+      "\"Categoria\"",
+      "[Categoria]",
+      "Valor"
+     ],
+     "answer": 0,
+     "why": "Dados[Categoria] devolve a coluna como lista; List.Distinct remove repetições."
+    },
+    {
+     "id": "table-pivot-4",
+     "type": "erro",
+     "q": "Este código dá erro, porque há duas linhas com Lisboa e Móvel. Qual é a correção?",
+     "code": "Table.Pivot(\n    Dados, {\"Móvel\", \"Fibra\"},\n    \"Categoria\", \"Valor\"\n)",
+     "options": [
+      "Remover o argumento \"Valor\"",
+      "Trocar Table.Pivot por Table.Group",
+      "Escrever Móvel sem acento",
+      "Acrescentar uma função de agregação, como List.Sum"
+     ],
+     "answer": 3,
+     "why": "Sem agregação, duas linhas para a mesma célula do resultado são ambíguas e dão erro."
+    },
+    {
+     "id": "table-pivot-5",
+     "type": "escolha",
+     "q": "pivotValues inclui \"TV\", mas nenhuma linha de Dados tem Categoria = \"TV\". Que acontece?",
+     "code": "",
+     "options": [
+      "Dá erro",
+      "Existe a coluna TV com valores null",
+      "A coluna TV não é criada",
+      "A coluna TV fica com zeros"
+     ],
+     "answer": 1,
+     "why": "As colunas vêm da lista pivotValues; sem dados, as células ficam a null."
+    }
+   ]
+  },
+  {
+   "id": "table-unpivotothercolumns",
+   "name": "Table.UnpivotOtherColumns",
+   "theme": "Agrupar",
+   "summary": "Converte todas as colunas, exceto as indicadas, em pares atributo-valor (formato longo).",
+   "syntax": "Table.UnpivotOtherColumns(table as table, pivotColumns as list, attributeColumn as text, valueColumn as text) as table",
+   "example": "Table.UnpivotOtherColumns(\n    Larga, {\"Cidade\"},\n    \"Categoria\", \"Valor\"\n)",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Móvel",
+     "Fibra",
+     "TV"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40,
+      30,
+      10
+     ],
+     [
+      "Porto",
+      20,
+      null,
+      15
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Cidade",
+     "Categoria",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      "Móvel",
+      40
+     ],
+     [
+      "Lisboa",
+      "Fibra",
+      30
+     ],
+     [
+      "Lisboa",
+      "TV",
+      10
+     ],
+     [
+      "Porto",
+      "Móvel",
+      20
+     ],
+     [
+      "Porto",
+      "TV",
+      15
+     ]
+    ]
+   },
+   "use": "Passar uma tabela com um mês ou categoria por coluna a um formato com uma coluna de categoria, adequado ao modelo.",
+   "pitfall": "A lista indica as colunas que ficam como estão, e não as que são despivotadas. As células null desaparecem do resultado. Por isso, colunas novas na origem também são despivotadas.",
+   "questions": [
+    {
+     "id": "table-unpivotothercolumns-1",
+     "type": "escolha",
+     "q": "O que indica a lista {\"Cidade\"}?",
+     "code": "",
+     "options": [
+      "A coluna que vai ser despivotada",
+      "A coluna que se mantém, sem ser despivotada",
+      "O nome da nova coluna de atributos",
+      "A coluna a ordenar"
+     ],
+     "answer": 1,
+     "why": "É o inverso de Table.Unpivot: aqui a lista contém as colunas que ficam fixas."
+    },
+    {
+     "id": "table-unpivotothercolumns-2",
+     "type": "resultado",
+     "q": "T tem as colunas Cidade, A e B, com 3 linhas e sem nulos. Quantas linhas devolve?",
+     "code": "Table.RowCount(\n    Table.UnpivotOtherColumns(\n        T, {\"Cidade\"}, \"Cat\", \"V\"))",
+     "options": [
+      "3",
+      "5",
+      "9",
+      "6"
+     ],
+     "answer": 3,
+     "why": "Cada linha gera uma linha por coluna despivotada (A e B): 3 * 2 = 6."
+    },
+    {
+     "id": "table-unpivotothercolumns-3",
+     "type": "completar",
+     "q": "Complete para manter Cidade e despivotar todas as outras colunas, incluindo as futuras.",
+     "code": "Table.___(\n    Larga, {\"Cidade\"},\n    \"Categoria\", \"Valor\"\n)",
+     "options": [
+      "UnpivotOtherColumns",
+      "Unpivot",
+      "Pivot",
+      "Transpose"
+     ],
+     "answer": 0,
+     "why": "Table.Unpivot exige listar as colunas a despivotar; UnpivotOtherColumns lista as que ficam."
+    },
+    {
+     "id": "table-unpivotothercolumns-4",
+     "type": "erro",
+     "q": "O colega queria despivotar Móvel, Fibra e TV, mas Cidade é que foi despivotada. Porquê?",
+     "code": "Table.UnpivotOtherColumns(\n    Larga,\n    {\"Móvel\", \"Fibra\", \"TV\"},\n    \"Categoria\", \"Valor\"\n)",
+     "options": [
+      "Falta o argumento joinKind",
+      "Categoria já existe",
+      "A lista tem as colunas a manter, não as a despivotar",
+      "Móvel não pode ter acento"
+     ],
+     "answer": 2,
+     "why": "Com UnpivotOtherColumns, as colunas listadas ficam fixas e todas as outras (aqui Cidade) são despivotadas."
+    },
+    {
+     "id": "table-unpivotothercolumns-5",
+     "type": "escolha",
+     "q": "Uma linha tem Porto com Fibra = null. O que acontece à combinação Porto e Fibra?",
+     "code": "",
+     "options": [
+      "Aparece com Valor = 0",
+      "Aparece com Valor = null",
+      "Não aparece no resultado",
+      "Dá erro"
+     ],
+     "answer": 2,
+     "why": "O despivot elimina os pares cujo valor é null."
+    }
+   ]
+  },
+  {
+   "id": "text-split",
+   "name": "Text.Split",
+   "theme": "Texto e erros",
+   "summary": "Divide um texto por um separador e devolve uma lista de textos.",
+   "syntax": "Text.Split(text as text, separator as text) as list",
+   "example": "Text.Split(\n    \"Lisboa;Porto;Faro\", \";\"\n)",
+   "input": {
+    "cols": [
+     "Texto"
+    ],
+    "rows": [
+     [
+      "Lisboa;Porto;Faro"
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Item (da lista)"
+    ],
+    "rows": [
+     [
+      "Lisboa"
+     ],
+     [
+      "Porto"
+     ],
+     [
+      "Faro"
+     ]
+    ]
+   },
+   "use": "Separar um campo com vários valores, como \"Móvel;TV\" num campo de subscrições, para depois expandir para linhas.",
+   "pitfall": "O separador é um único texto: \";,\" é procurado como sequência e não como \";\" ou \",\". Para vários separadores use Splitter.SplitTextByAnyDelimiter. O resultado é uma lista, e os itens obtêm-se com {0}.",
+   "questions": [
+    {
+     "id": "text-split-1",
+     "type": "escolha",
+     "q": "Que tipo de valor devolve Text.Split?",
+     "code": "",
+     "options": [
+      "Uma lista de textos",
+      "Uma tabela",
+      "Um único texto",
+      "Um registo"
+     ],
+     "answer": 0,
+     "why": "O resultado é uma lista; para a pôr numa coluna e expandir para linhas, use Table.ExpandListColumn."
+    },
+    {
+     "id": "text-split-2",
+     "type": "resultado",
+     "q": "Que lista devolve esta expressão?",
+     "code": "Text.Split(\"a;b,c\", \";,\")",
+     "options": [
+      "{\"a\", \"b\", \"c\"}",
+      "{\"a\", \"b,c\"}",
+      "{\"a;b\", \"c\"}",
+      "{\"a;b,c\"}"
+     ],
+     "answer": 3,
+     "why": "O separador \";,\" é uma sequência de dois carateres e não aparece no texto, por isso não há divisão."
+    },
+    {
+     "id": "text-split-3",
+     "type": "completar",
+     "q": "Complete para obter o primeiro nome.",
+     "code": "Text.Split(\"Ana Silva\", \" \")___",
+     "options": [
+      "{1}",
+      "{0}",
+      "[0]",
+      "(0)"
+     ],
+     "answer": 1,
+     "why": "Os itens de uma lista acedem-se com chavetas e índice, começando em 0."
+    },
+    {
+     "id": "text-split-4",
+     "type": "erro",
+     "q": "Este código dá erro dentro de Table.AddColumn. Porquê?",
+     "code": "Table.AddColumn(\n    Clientes, \"Partes\",\n    each Text.Split(\n        Clientes[Nome], \" \"))",
+     "options": [
+      "O separador \" \" é inválido",
+      "Clientes[Nome] é uma lista; devia ser [Nome], o texto da linha",
+      "Falta o tipo da coluna",
+      "Text.Split só aceita números"
+     ],
+     "answer": 1,
+     "why": "Text.Split espera um texto. Clientes[Nome] devolve a coluna inteira como lista; dentro do each usa-se [Nome]."
+    },
+    {
+     "id": "text-split-5",
+     "type": "escolha",
+     "q": "O que devolve Text.Split(\"a--b\", \"-\")?",
+     "code": "",
+     "options": [
+      "{\"a\", \"b\"}",
+      "{\"a--b\"}",
+      "{\"a\", \"-\", \"b\"}",
+      "{\"a\", \"\", \"b\"}"
+     ],
+     "answer": 3,
+     "why": "Cada separador encontrado divide o texto; entre os dois hífenes fica um texto vazio."
+    }
+   ]
+  },
+  {
+   "id": "try-otherwise",
+   "name": "try ... otherwise",
+   "theme": "Texto e erros",
+   "summary": "Avalia uma expressão e, se der erro, devolve em alternativa o valor indicado em otherwise.",
+   "syntax": "try expressão otherwise valorAlternativo",
+   "example": "Table.AddColumn(\n    Vendas, \"Valor\",\n    each try Number.FromText(\n        [ValorTexto])\n    otherwise 0,\n    type number\n)",
+   "input": {
+    "cols": [
+     "ValorTexto"
+    ],
+    "rows": [
+     [
+      "40"
+     ],
+     [
+      "abc"
+     ],
+     [
+      "15"
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "ValorTexto",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "40",
+      40
+     ],
+     [
+      "abc",
+      0
+     ],
+     [
+      "15",
+      15
+     ]
+    ]
+   },
+   "use": "Impedir que uma célula com texto inválido, como \"abc\" numa coluna de números, derrube a query inteira.",
+   "pitfall": "O otherwise apanha todos os erros, incluindo os de programação como um nome de coluna errado, e esconde-os. Use-o em expressões pequenas. A divisão por zero não dá erro em M: devolve #infinity.",
+   "questions": [
+    {
+     "id": "try-otherwise-1",
+     "type": "escolha",
+     "q": "O que devolve try expressão sem otherwise?",
+     "code": "",
+     "options": [
+      "Um registo com HasError e Value ou Error",
+      "O valor da expressão ou null",
+      "Sempre true ou false",
+      "O texto da mensagem de erro"
+     ],
+     "answer": 0,
+     "why": "O registo tem HasError e, conforme o caso, Value (sucesso) ou Error (falha)."
+    },
+    {
+     "id": "try-otherwise-2",
+     "type": "resultado",
+     "q": "Que valor devolve a expressão?",
+     "code": "try 1 / 0 otherwise 99",
+     "options": [
+      "99",
+      "0",
+      "#infinity",
+      "Erro"
+     ],
+     "answer": 2,
+     "why": "Em M a divisão de um número por zero devolve infinito, não um erro, por isso o otherwise nunca é usado."
+    },
+    {
+     "id": "try-otherwise-3",
+     "type": "completar",
+     "q": "Complete para devolver 0 quando a conversão falhar.",
+     "code": "each try Number.FromText([T])\n___ 0",
+     "options": [
+      "catch",
+      "else",
+      "otherwise",
+      "default"
+     ],
+     "answer": 2,
+     "why": "A palavra-chave que acompanha try é otherwise. O catch é outra sintaxe, que usa uma função."
+    },
+    {
+     "id": "try-otherwise-4",
+     "type": "erro",
+     "q": "A coluna ficou toda a 0 sem avisar. Qual é a causa?",
+     "code": "Table.AddColumn(\n    Vendas, \"V\",\n    each try [Valro] otherwise 0\n)",
+     "options": [
+      "[Valro] tem um erro de escrita e o otherwise esconde o erro",
+      "try só funciona com Number.FromText",
+      "A coluna V já existe",
+      "Falta type number"
+     ],
+     "answer": 0,
+     "why": "O campo inexistente dá erro, que o otherwise apanha. Por isso convém limitar o try ao menor trecho possível."
+    },
+    {
+     "id": "try-otherwise-5",
+     "type": "resultado",
+     "q": "Que valor devolve a expressão?",
+     "code": "(try \"a\" + 1)[HasError]",
+     "options": [
+      "false",
+      "null",
+      "\"a1\"",
+      "true"
+     ],
+     "answer": 3,
+     "why": "Somar texto e número dá erro; o try captura-o e HasError fica verdadeiro."
+    }
+   ]
+  },
+  {
+   "id": "list-sum",
+   "name": "List.Sum",
+   "theme": "Listas",
+   "summary": "Soma os valores de uma lista, ignorando os null.",
+   "syntax": "List.Sum(list as list, optional precision as nullable number) as any",
+   "example": "List.Sum(Vendas[Valor])",
+   "input": {
+    "cols": [
+     "Cidade",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Lisboa",
+      40
+     ],
+     [
+      "Porto",
+      30
+     ],
+     [
+      "Lisboa",
+      15
+     ],
+     [
+      "Faro",
+      20
+     ]
+    ]
+   },
+   "result": {
+    "cols": [
+     "Total"
+    ],
+    "rows": [
+     [
+      105
+     ]
+    ]
+   },
+   "use": "Calcular o total de uma coluna, por exemplo o total de vendas, dentro de uma query.",
+   "pitfall": "Uma lista vazia, ou só com null, devolve null e não 0; use List.Sum(...) ?? 0 se precisar de zero. Uma lista com texto dá erro, e uma tabela inteira não é uma lista.",
+   "questions": [
+    {
+     "id": "list-sum-1",
+     "type": "escolha",
+     "q": "O que devolve List.Sum({})?",
+     "code": "",
+     "options": [
+      "0",
+      "null",
+      "Erro",
+      "Uma lista vazia"
+     ],
+     "answer": 1,
+     "why": "A soma de uma lista vazia é null. Para 0, use List.Sum({}) ?? 0."
+    },
+    {
+     "id": "list-sum-2",
+     "type": "resultado",
+     "q": "Que valor devolve a expressão?",
+     "code": "List.Sum({1, null, 4})",
+     "options": [
+      "null",
+      "5",
+      "Erro",
+      "14"
+     ],
+     "answer": 1,
+     "why": "Os valores null são ignorados: 1 + 4 = 5."
+    },
+    {
+     "id": "list-sum-3",
+     "type": "completar",
+     "q": "Complete para somar a coluna Valor da tabela Vendas.",
+     "code": "List.Sum(Vendas___)",
+     "options": [
+      "{Valor}",
+      "(\"Valor\")",
+      ".Valor",
+      "[Valor]"
+     ],
+     "answer": 3,
+     "why": "Tabela[Coluna] devolve a coluna como lista, que é o que List.Sum espera."
+    },
+    {
+     "id": "list-sum-4",
+     "type": "erro",
+     "q": "Este código dá erro. Porquê?",
+     "code": "List.Sum(Vendas)",
+     "options": [
+      "Vendas é uma tabela, não uma lista; devia ser Vendas[Valor]",
+      "Falta o argumento precision",
+      "List.Sum só aceita inteiros",
+      "Vendas devia estar entre aspas"
+     ],
+     "answer": 0,
+     "why": "Uma tabela não é uma lista em M. Escolha a coluna com Vendas[Valor]."
+    },
+    {
+     "id": "list-sum-5",
+     "type": "escolha",
+     "q": "O que devolve List.Sum({\"1\", \"2\"})?",
+     "code": "",
+     "options": [
+      "3",
+      "\"12\"",
+      "Erro",
+      "null"
+     ],
+     "answer": 2,
+     "why": "O M não converte texto em número automaticamente. A soma de textos dá erro; converta antes com Number.FromText."
+    }
+   ]
+  }
+ ]
+}
